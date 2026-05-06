@@ -1,0 +1,11 @@
+.next/
+node_modules/
+.env
+*.db
+*.db-journal
+prisma/dev.db
+prisma/migrations/
+.DS_Store
+out/
+dist/
+*.tsbuildinfo
