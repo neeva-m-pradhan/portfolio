@@ -1,0 +1,62 @@
+# Deployment
+
+## Environment Variables
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `DATABASE_URL` | Yes | Supabase pooler connection string (port 6543), used by the runtime Prisma client (`lib/prisma.ts`) |
+| `DIRECT_URL` | Yes | Supabase direct connection string (port 5432), used by the Prisma CLI (`prisma.config.ts`) |
+| `SESSION_SECRET` | Yes | 32+ character random string for cookie encryption |
+| `ADMIN_EMAIL` | Yes | Admin login email — read by `prisma/seed.ts` to create/update the `AdminUser` row |
+| `ADMIN_PASSWORD` | Yes | Admin login password — hashed by `prisma/seed.ts` on seed |
+| `CLOUDINARY_CLOUD_NAME` | Yes | Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | Yes | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Yes | Cloudinary API secret |
+| `NEXT_PUBLIC_SITE_URL` | Yes | Full site URL (e.g. `https://neevapradhan.com`) |
+| `NEXT_PUBLIC_GA_ID` | No | Google Analytics measurement ID |
+
+Generate a secure session secret:
+
+```bash
+openssl rand -base64 32
+```
+
+Re-running `npm run db:seed` after changing `ADMIN_PASSWORD` in `.env`
+updates the existing admin's password hash in place (no need to touch the
+database directly).
+
+## First-time setup
+
+```bash
+git clone <repo-url>
+cd neeva-portfolio
+npm install
+cp .env.example .env      # fill in the values above
+npm run db:push           # creates tables in your Supabase database
+npm run db:seed           # creates the admin user + sample posts
+npm run dev                # http://localhost:3000
+```
+
+Admin panel: `http://localhost:3000/admin` — log in with `ADMIN_EMAIL` /
+`ADMIN_PASSWORD` from `.env`.
+
+## Vercel
+
+1. Push repo to GitHub.
+2. Import project at [vercel.com/new](https://vercel.com/new).
+3. Add all environment variables from `.env.example` in the Vercel dashboard.
+4. Deploy — Vercel runs `npm run build`, which runs `prisma generate` first.
+
+The Supabase connection pooler URL (`?pgbouncer=true`) is required for
+`DATABASE_URL` in serverless environments. Use the direct (non-pooled) URL
+only for `DIRECT_URL`.
+
+## Production Checklist
+
+- [ ] Strong `SESSION_SECRET` (32+ chars, never committed)
+- [ ] Supabase project created, connection strings in `.env` / Vercel
+- [ ] Cloudinary account set up, credentials in `.env` / Vercel
+- [ ] `npm run db:push && npm run db:seed` run against the production database
+- [ ] `ADMIN_PASSWORD` set to a strong, unique value before seeding production
+- [ ] `NEXT_PUBLIC_SITE_URL` set to the production domain
+- [ ] Contact form wired to an email provider (Resend / SendGrid) in `app/api/contact/route.ts`
