@@ -40,6 +40,9 @@ Thumbs.db
 !.vscode/settings.json
 !.vscode/extensions.json
 
+# ─── Claude Code (local, per-machine permissions) ─────────────────────────────
+.claude/settings.local.json
+
 # ─── Misc ─────────────────────────────────────────────────────────────────────
 .vercel
 coverage/
