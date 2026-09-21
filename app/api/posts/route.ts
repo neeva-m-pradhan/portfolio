@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createSlug, calculateReadTime } from "@/lib/utils";
+import { sanitizePostContent } from "@/lib/sanitize";
+import { normalizeYouTubeUrl } from "@/lib/youtube";
 import { PostStatus, Category } from "@prisma/client";
 import { requireAdmin } from "@/lib/auth";
 
@@ -83,14 +85,15 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const { title, excerpt, content, coverImage, category, status, featured, tags } = body;
+    const { title, excerpt, content, coverImage, category, status, featured, tags, videoUrl, externalLink, externalLinkLabel } = body;
 
     if (!title || !excerpt || !content) {
       return NextResponse.json({ error: "Title, excerpt, and content are required." }, { status: 400 });
     }
 
+    const sanitizedContent = sanitizePostContent(content);
     const slug = createSlug(title);
-    const readTime = calculateReadTime(content);
+    const readTime = calculateReadTime(sanitizedContent);
 
     // Check slug uniqueness
     const existing = await prisma.post.findUnique({ where: { slug } });
@@ -101,8 +104,11 @@ export async function POST(req: NextRequest) {
         title: title.trim(),
         slug: finalSlug,
         excerpt: excerpt.trim(),
-        content,
+        content: sanitizedContent,
         coverImage: coverImage || null,
+        videoUrl: normalizeYouTubeUrl(videoUrl),
+        externalLink: externalLink?.trim() || null,
+        externalLinkLabel: externalLinkLabel?.trim() || null,
         category: category as Category,
         status: status as PostStatus,
         featured: Boolean(featured),

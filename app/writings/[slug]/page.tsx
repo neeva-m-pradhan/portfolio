@@ -1,13 +1,13 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Clock, Calendar, Tag } from "lucide-react";
+import { ArrowLeft, Clock, Calendar, Tag, ExternalLink } from "lucide-react";
 import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { PostStatus } from "@prisma/client";
 import { formatDate, parseTags, categoryColors, categoryLabels } from "@/lib/utils";
 import SectionReveal from "@/components/ui/SectionReveal";
 import GoldButton from "@/components/ui/GoldButton";
-import sanitizeHtml from "sanitize-html";
+import YouTubeEmbed from "@/components/ui/YouTubeEmbed";
 import type { Metadata } from "next";
 
 export const revalidate = 3600;
@@ -108,10 +108,29 @@ export default async function PostPage({ params }: Props) {
 
       {/* Article */}
       <article className="max-w-3xl mx-auto px-6 py-16">
+        {post.videoUrl && (
+          <div className="mb-10">
+            <YouTubeEmbed videoId={post.videoUrl} title={post.title} />
+          </div>
+        )}
+
         <div
           className="prose-content font-body text-[#3A3520] text-base leading-relaxed"
           dangerouslySetInnerHTML={{ __html: post.content }}
         />
+
+        {post.externalLink && (
+          <div className="mt-8">
+            <a
+              href={post.externalLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-sm font-body font-medium text-[#8B7500] hover:text-[#CBAA20] transition-colors border border-[#E8D5B7] rounded-lg px-4 py-2.5"
+            >
+              {post.externalLinkLabel || "View More"} <ExternalLink size={14} />
+            </a>
+          </div>
+        )}
 
         {/* Tags */}
         {tags.length > 0 && (

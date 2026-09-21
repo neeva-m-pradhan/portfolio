@@ -14,6 +14,9 @@ model Post {
   excerpt     String
   content     String
   coverImage  String?
+  videoUrl    String?     // YouTube URL, embedded as a lazy-loaded player
+  externalLink      String?  // optional "go to" link (e.g. full video, external resource)
+  externalLinkLabel String?  // button label for externalLink, e.g. "Watch Full Video"
   category    Category    @default(WRITING)
   status      PostStatus  @default(DRAFT)
   featured    Boolean     @default(false)

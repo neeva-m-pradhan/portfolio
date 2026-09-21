@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { calculateReadTime } from "@/lib/utils";
+import { sanitizePostContent } from "@/lib/sanitize";
+import { normalizeYouTubeUrl } from "@/lib/youtube";
 import { PostStatus, Category } from "@prisma/client";
 import { requireAdmin } from "@/lib/auth";
 
@@ -34,7 +36,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   try {
     const { id } = await params;
     const body = await req.json();
-    const { title, excerpt, content, coverImage, category, status, featured, tags } = body;
+    const { title, excerpt, content, coverImage, category, status, featured, tags, videoUrl, externalLink, externalLinkLabel } = body;
 
     const existing = await prisma.post.findUnique({ where: { id } });
     if (!existing) {
@@ -46,10 +48,14 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
     if (title !== undefined) updates.title = title.trim();
     if (excerpt !== undefined) updates.excerpt = excerpt.trim();
     if (content !== undefined) {
-      updates.content = content;
-      updates.readTime = calculateReadTime(content);
+      const sanitizedContent = sanitizePostContent(content);
+      updates.content = sanitizedContent;
+      updates.readTime = calculateReadTime(sanitizedContent);
     }
     if (coverImage !== undefined) updates.coverImage = coverImage || null;
+    if (videoUrl !== undefined) updates.videoUrl = normalizeYouTubeUrl(videoUrl);
+    if (externalLink !== undefined) updates.externalLink = externalLink?.trim() || null;
+    if (externalLinkLabel !== undefined) updates.externalLinkLabel = externalLinkLabel?.trim() || null;
     if (category !== undefined) updates.category = category as Category;
     if (featured !== undefined) updates.featured = Boolean(featured);
     if (tags !== undefined) updates.tags = JSON.stringify(Array.isArray(tags) ? tags : []);

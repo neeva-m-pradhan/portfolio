@@ -25,6 +25,9 @@ export default function PostForm({ initialData, mode }: PostFormProps) {
     excerpt: initialData?.excerpt ?? "",
     content: initialData?.content ?? "",
     coverImage: initialData?.coverImage ?? "",
+    videoUrl: initialData?.videoUrl ?? "",
+    externalLink: initialData?.externalLink ?? "",
+    externalLinkLabel: initialData?.externalLinkLabel ?? "",
     category: (initialData?.category as Category) ?? "WRITING",
     status: (initialData?.status as PostStatus) ?? "DRAFT",
     featured: initialData?.featured ?? false,
@@ -395,6 +398,38 @@ export default function PostForm({ initialData, mode }: PostFormProps) {
                   </button>
                 </div>
               )}
+            </div>
+
+            {/* Video & External Link */}
+            <div className="bg-white rounded-xl border border-gray-200 p-5">
+              <h3 className="font-body font-semibold text-gray-800 text-sm mb-1">YouTube Video</h3>
+              <p className="text-xs text-gray-400 font-body mb-3">Embedded at the top of the post, lazy-loaded.</p>
+              <input
+                type="url"
+                placeholder="https://youtube.com/watch?v=..."
+                value={form.videoUrl ?? ""}
+                onChange={(e) => update("videoUrl", e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm font-body text-gray-800 focus:outline-none focus:border-[#8B7500] bg-gray-50 mb-4"
+              />
+
+              <h3 className="font-body font-semibold text-gray-800 text-sm mb-1">Go-To Link</h3>
+              <p className="text-xs text-gray-400 font-body mb-3">
+                For a full-length video or external resource, shown as a button below the post.
+              </p>
+              <input
+                type="url"
+                placeholder="https://..."
+                value={form.externalLink ?? ""}
+                onChange={(e) => update("externalLink", e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm font-body text-gray-800 focus:outline-none focus:border-[#8B7500] bg-gray-50 mb-2"
+              />
+              <input
+                type="text"
+                placeholder="Button label (e.g. Watch Full Video)"
+                value={form.externalLinkLabel ?? ""}
+                onChange={(e) => update("externalLinkLabel", e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm font-body text-gray-800 focus:outline-none focus:border-[#8B7500] bg-gray-50"
+              />
             </div>
           </div>
         </div>

@@ -5,6 +5,9 @@ export interface Post {
   excerpt: string;
   content?: string;
   coverImage: string | null;
+  videoUrl: string | null;
+  externalLink: string | null;
+  externalLinkLabel: string | null;
   category: Category;
   status: PostStatus;
   featured: boolean;
@@ -23,6 +26,9 @@ export interface PostFormData {
   excerpt: string;
   content: string;
   coverImage?: string;
+  videoUrl?: string;
+  externalLink?: string;
+  externalLinkLabel?: string;
   category: Category;
   status: PostStatus;
   featured: boolean;
