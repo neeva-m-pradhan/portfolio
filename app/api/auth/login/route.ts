@@ -5,6 +5,9 @@ import { cookies } from "next/headers";
 import { sessionOptions, type SessionData } from "@/lib/session";
 import bcrypt from "bcryptjs";
 
+const MAX_ATTEMPTS = 5;
+const LOCKOUT_MS = 15 * 60 * 1000;
+
 export async function POST(req: NextRequest) {
   try {
     const { email, password } = await req.json();
@@ -17,8 +20,35 @@ export async function POST(req: NextRequest) {
       where: { email: email.toLowerCase().trim() },
     });
 
-    if (!admin || !(await bcrypt.compare(password, admin.passwordHash))) {
+    if (!admin) {
       return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
+    }
+
+    if (admin.lockedUntil && admin.lockedUntil > new Date()) {
+      const minutesLeft = Math.ceil((admin.lockedUntil.getTime() - Date.now()) / 60000);
+      return NextResponse.json(
+        { error: `Too many failed attempts. Try again in ${minutesLeft} minute(s).` },
+        { status: 429 }
+      );
+    }
+
+    const valid = await bcrypt.compare(password, admin.passwordHash);
+
+    if (!valid) {
+      const failedAttempts = admin.lockedUntil ? 1 : admin.failedAttempts + 1;
+      const lockedUntil = failedAttempts >= MAX_ATTEMPTS ? new Date(Date.now() + LOCKOUT_MS) : null;
+      await prisma.adminUser.update({
+        where: { id: admin.id },
+        data: { failedAttempts: lockedUntil ? 0 : failedAttempts, lockedUntil },
+      });
+      return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
+    }
+
+    if (admin.failedAttempts > 0 || admin.lockedUntil) {
+      await prisma.adminUser.update({
+        where: { id: admin.id },
+        data: { failedAttempts: 0, lockedUntil: null },
+      });
     }
 
     const session = await getIronSession<SessionData>(await cookies(), sessionOptions);
