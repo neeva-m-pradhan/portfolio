@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isRateLimited } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
+  if (isRateLimited(req, "contact", 5, 10 * 60 * 1000)) {
+    return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
+  }
+
   try {
     const { name, email, organization, interest, message } = await req.json();
 
@@ -10,6 +15,10 @@ export async function POST(req: NextRequest) {
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: "A valid email address is required." }, { status: 400 });
+    }
+
+    if (name.length > 200 || email.length > 200 || message.length > 5000 || (organization?.length ?? 0) > 200) {
+      return NextResponse.json({ error: "One or more fields are too long." }, { status: 400 });
     }
 
     // TODO: Replace console.log with an email service (Resend, SendGrid, Nodemailer, etc.)

@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { cloudinary } from "@/lib/cloudinary";
 
+const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+const MAX_BYTES = 5 * 1024 * 1024; // 5MB — keep Cloudinary's free-tier bandwidth/storage in check
+
 export async function POST(req: NextRequest) {
   const auth = await requireAdmin();
   if (auth) return auth;
@@ -14,8 +17,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "No file provided." }, { status: 400 });
     }
 
-    if (!file.type.startsWith("image/")) {
-      return NextResponse.json({ error: "Only image files are allowed." }, { status: 400 });
+    if (!ALLOWED_TYPES.has(file.type)) {
+      return NextResponse.json({ error: "Only JPEG, PNG, WEBP, or GIF images are allowed." }, { status: 400 });
+    }
+
+    if (file.size > MAX_BYTES) {
+      return NextResponse.json({ error: "Image must be 5MB or smaller." }, { status: 400 });
     }
 
     const bytes = await file.arrayBuffer();
