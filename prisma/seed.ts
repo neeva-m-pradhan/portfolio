@@ -8,13 +8,22 @@ const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
-  // Seed admin user
-  const passwordHash = await bcrypt.hash("admin123!", 12);
+  // Seed admin user — single-tier admin, credentials come from .env (see .env.example)
+  const adminEmail = process.env.ADMIN_EMAIL;
+  const adminPassword = process.env.ADMIN_PASSWORD;
+
+  if (!adminEmail || !adminPassword) {
+    throw new Error(
+      "ADMIN_EMAIL and ADMIN_PASSWORD must be set in .env before seeding (see .env.example)."
+    );
+  }
+
+  const passwordHash = await bcrypt.hash(adminPassword, 12);
   await prisma.adminUser.upsert({
-    where: { email: "neeva.pradhan@gmail.com" },
-    update: {},
+    where: { email: adminEmail.toLowerCase().trim() },
+    update: { passwordHash },
     create: {
-      email: "neeva.pradhan@gmail.com",
+      email: adminEmail.toLowerCase().trim(),
       passwordHash,
       name: "Neeva M. Pradhan",
     },
