@@ -8,6 +8,7 @@ import { formatDate, parseTags, categoryColors, categoryLabels } from "@/lib/uti
 import SectionReveal from "@/components/ui/SectionReveal";
 import GoldButton from "@/components/ui/GoldButton";
 import YouTubeEmbed from "@/components/ui/YouTubeEmbed";
+import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
 import type { Metadata } from "next";
 
 export const revalidate = 3600;
@@ -108,11 +109,21 @@ export default async function PostPage({ params }: Props) {
 
       {/* Article */}
       <article className="max-w-3xl mx-auto px-6 py-16">
-        {post.videoUrl && (
-          <div className="mb-10">
+        <div className="mb-10">
+          {post.videoUrl ? (
             <YouTubeEmbed videoId={post.videoUrl} title={post.title} />
-          </div>
-        )}
+          ) : (
+            <ImagePlaceholder
+              width={1200}
+              height={630}
+              label="Cover image"
+              src={post.coverImage}
+              alt={post.title}
+              sizes="(max-width: 768px) 100vw, 720px"
+              preload
+            />
+          )}
+        </div>
 
         <div
           className="prose-content font-body text-[#3A3520] text-base leading-relaxed"

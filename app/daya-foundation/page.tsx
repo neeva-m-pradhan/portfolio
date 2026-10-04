@@ -1,6 +1,7 @@
 import { dayaFoundationData, organizations } from "@/lib/data";
 import SectionReveal from "@/components/ui/SectionReveal";
 import GoldButton from "@/components/ui/GoldButton";
+import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
 import { ExternalLink, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -41,6 +42,16 @@ export default function DayaFoundationPage() {
 
       {/* Mission & Vision */}
       <section className="py-20 max-w-7xl mx-auto px-6">
+        <SectionReveal className="mb-12">
+          <ImagePlaceholder
+            width={1600}
+            height={640}
+            label="Heritage banner"
+            alt="Daya Foundation heritage work"
+            sizes="(max-width: 1280px) 100vw, 1232px"
+          />
+        </SectionReveal>
+
         <div className="grid md:grid-cols-2 gap-10 mb-16">
           <SectionReveal>
             <div className="h-full bg-white rounded-2xl p-8 border border-[#E8D5B7]">

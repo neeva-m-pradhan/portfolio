@@ -1,6 +1,7 @@
 import { aolProgramsData, organizations } from "@/lib/data";
 import SectionReveal from "@/components/ui/SectionReveal";
 import GoldButton from "@/components/ui/GoldButton";
+import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
 import { ExternalLink, ArrowRight, CheckCircle } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -76,6 +77,16 @@ export default function AolCorporatePage() {
 
       {/* Benefits */}
       <section className="py-20 max-w-7xl mx-auto px-6">
+        <SectionReveal className="mb-16">
+          <ImagePlaceholder
+            width={1600}
+            height={640}
+            label="Program banner"
+            alt="Art of Living corporate program session"
+            sizes="(max-width: 1280px) 100vw, 1232px"
+          />
+        </SectionReveal>
+
         <SectionReveal className="mb-12">
           <div className="flex items-center gap-3 mb-4">
             <div className="h-px w-8 bg-[#2C5F2D]" />

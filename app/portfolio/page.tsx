@@ -1,6 +1,7 @@
 import { portfolioProjects } from "@/lib/data";
 import SectionReveal from "@/components/ui/SectionReveal";
 import GoldButton from "@/components/ui/GoldButton";
+import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -49,6 +50,16 @@ export default function PortfolioPage() {
                   <article className="h-full bg-white rounded-2xl border border-[#E8D5B7] overflow-hidden card-hover flex flex-col">
                     {/* Top accent */}
                     <div className="h-1 w-full transition-all duration-500" style={{ background: `linear-gradient(to right, ${accent}, ${accent}88)` }} />
+
+                    <ImagePlaceholder
+                      width={640}
+                      height={360}
+                      label="Project"
+                      alt={project.title}
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 400px"
+                      rounded="rounded-none"
+                      className="border-b border-[#E8D5B7]"
+                    />
 
                     <div className="p-7 flex flex-col flex-1">
                       <div className="flex items-center justify-between mb-4">

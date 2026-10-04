@@ -7,6 +7,7 @@ import SectionReveal from "@/components/ui/SectionReveal";
 import GoldButton from "@/components/ui/GoldButton";
 import PostCard from "@/components/ui/PostCard";
 import NewsletterForm from "@/components/ui/NewsletterForm";
+import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
 import type { Post } from "@/types";
 
 async function getLatestPosts() {
@@ -35,7 +36,7 @@ export default async function HomePage() {
     <div className="page-enter">
       {/* ── HERO ───────────────────────────────────────────── */}
       <section
-        className="relative min-h-screen flex items-center justify-center overflow-hidden grain-overlay"
+        className="relative min-h-[100svh] flex items-center justify-center overflow-hidden grain-overlay py-28"
         style={{ background: "linear-gradient(160deg, #1A1600 0%, #1C2C1D 45%, #0A1200 100%)" }}
       >
         {/* Background Orbs */}
@@ -103,14 +104,15 @@ export default async function HomePage() {
               Let&apos;s Talk
             </GoldButton>
           </div>
+        </div>
 
-          {/* Scroll indicator */}
-          <div
-            className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-float"
-          >
-            <span className="text-xs text-[#5A5238] font-body tracking-widest uppercase">Scroll</span>
-            <div className="w-px h-8 bg-gradient-to-b from-[#8B7500] to-transparent" />
-          </div>
+        {/* Scroll indicator (anchored to the hero, not the text block) */}
+        <div
+          aria-hidden="true"
+          className="hidden sm:flex absolute bottom-8 left-1/2 -translate-x-1/2 flex-col items-center gap-2 animate-float"
+        >
+          <span className="text-xs text-[#8A8060] font-body tracking-widest uppercase">Scroll</span>
+          <div className="w-px h-8 bg-gradient-to-b from-[#8B7500] to-transparent" />
         </div>
       </section>
 
@@ -138,31 +140,21 @@ export default async function HomePage() {
       <section className="py-24 max-w-7xl mx-auto px-6">
         <div className="grid md:grid-cols-2 gap-16 items-center">
           <SectionReveal>
-            <div
-              className="relative rounded-2xl overflow-hidden aspect-[4/5] bg-gradient-to-br from-[#2C5F2D] to-[#143015] flex items-end"
+            <ImagePlaceholder
+              width={800}
+              height={1000}
+              label="Portrait"
+              tone="dark"
+              alt="Neeva M. Pradhan"
+              sizes="(max-width: 768px) 100vw, 560px"
+              className="flex items-end max-w-sm mx-auto md:max-w-none"
             >
-              {/* Decorative portrait placeholder */}
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div
-                  className="w-40 h-40 rounded-full border-2 border-[#8B7500]/30 flex items-center justify-center"
-                  style={{ background: "rgba(139,117,0,0.1)" }}
-                >
-                  <span className="font-heading text-5xl text-[#CBAA20]/40">NP</span>
-                </div>
-              </div>
-              <div className="relative z-10 p-6 w-full bg-gradient-to-t from-black/60 to-transparent">
+              <div className="absolute inset-x-0 bottom-0 z-10 p-6 bg-gradient-to-t from-black/60 to-transparent">
                 <p className="font-cormorant text-xl italic text-white/90">
                   &ldquo;{identity.tagline}&rdquo;
                 </p>
               </div>
-              {/* Gold corner accent */}
-              <div
-                className="absolute top-0 right-0 w-20 h-20"
-                style={{
-                  background: "linear-gradient(225deg, rgba(139,117,0,0.3) 0%, transparent 60%)",
-                }}
-              />
-            </div>
+            </ImagePlaceholder>
           </SectionReveal>
 
           <SectionReveal delay={150}>
@@ -294,23 +286,15 @@ export default async function HomePage() {
             </SectionReveal>
 
             <SectionReveal delay={150} className="flex justify-center">
-              <div
-                className="relative w-64 h-88 rounded-2xl shadow-gold-lg border border-[#8B7500]/30 animate-float"
-                style={{
-                  background: "linear-gradient(135deg, #2A2200 0%, #8B7500 50%, #4A3800 100%)",
-                }}
-              >
-                <div className="absolute inset-4 rounded-xl border border-[#CBAA20]/30 flex flex-col items-center justify-center text-center p-4">
-                  <p className="font-cormorant text-2xl italic text-[#CBAA20] leading-tight mb-2">
-                    The Best of Both Worlds
-                  </p>
-                  <div className="w-8 h-px bg-[#8B7500] my-3" />
-                  <p className="font-body text-xs text-[#C8BFAA] tracking-wide">
-                    Neeva Mathema Pradhan
-                  </p>
-                  <p className="font-body text-xs text-[#8A7A5A] mt-1">Mascot Books, 2015</p>
-                </div>
-              </div>
+              <ImagePlaceholder
+                width={512}
+                height={704}
+                label="Book cover"
+                tone="dark"
+                alt={`${featuredBook.title} book cover`}
+                sizes="256px"
+                className="w-64 shadow-gold-lg animate-float"
+              />
             </SectionReveal>
           </div>
         </div>

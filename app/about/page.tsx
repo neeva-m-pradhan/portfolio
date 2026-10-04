@@ -1,5 +1,6 @@
 import { identity, timeline, impactStats, organizations } from "@/lib/data";
 import SectionReveal from "@/components/ui/SectionReveal";
+import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
 import GoldButton from "@/components/ui/GoldButton";
 import { ArrowRight, MapPin, Mail } from "lucide-react";
 
@@ -38,7 +39,7 @@ export default function AboutPage() {
           <p className="font-cormorant text-2xl italic text-[#C8BFAA] mb-6 animate-fade-up" style={{ animationDelay: "0.15s" }}>
             {identity.headline}
           </p>
-          <div className="flex items-center justify-center gap-6 text-sm text-[#8A8060] font-body animate-fade-up" style={{ animationDelay: "0.3s" }}>
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-[#8A8060] font-body animate-fade-up" style={{ animationDelay: "0.3s" }}>
             <span className="flex items-center gap-1.5">
               <MapPin size={13} />
               {identity.location}
@@ -56,29 +57,16 @@ export default function AboutPage() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid md:grid-cols-2 gap-16 items-start">
             <SectionReveal>
-              <div className="sticky top-28">
-                <div
-                  className="rounded-2xl aspect-[3/4] flex items-center justify-center relative overflow-hidden"
-                  style={{ background: "linear-gradient(135deg, #2C5F2D 0%, #143015 60%, #1A1600 100%)" }}
-                >
-                  <div
-                    className="absolute inset-0 opacity-20"
-                    style={{
-                      backgroundImage: "radial-gradient(circle at 30% 70%, #8B7500 0%, transparent 60%)",
-                    }}
-                  />
-                  <div className="text-center relative z-10">
-                    <div
-                      className="w-32 h-32 rounded-full mx-auto mb-6 flex items-center justify-center border-2 border-[#8B7500]/40"
-                      style={{ background: "rgba(139,117,0,0.1)" }}
-                    >
-                      <span className="font-heading text-5xl text-[#CBAA20]/60">NP</span>
-                    </div>
-                    <p className="font-cormorant text-xl italic text-[#CBAA20]">
-                      &ldquo;{identity.tagline}&rdquo;
-                    </p>
-                  </div>
-                </div>
+              <div className="md:sticky md:top-28">
+                <ImagePlaceholder
+                  width={900}
+                  height={1200}
+                  label="Portrait"
+                  tone="dark"
+                  alt="Neeva M. Pradhan"
+                  sizes="(max-width: 768px) 100vw, 560px"
+                  className="max-w-sm mx-auto md:max-w-none"
+                />
 
                 {/* Quick links */}
                 <div className="mt-6 flex flex-col gap-2">

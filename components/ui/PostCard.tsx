@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
 import { Clock, Tag } from "lucide-react";
 import { formatDate, parseTags, categoryColors, categoryLabels } from "@/lib/utils";
 import type { Post } from "@/types";
@@ -21,6 +22,17 @@ export default function PostCard({ post, featured = false }: PostCardProps) {
             className="h-1 w-full"
             style={{ background: "linear-gradient(to right, #8B7500, #CBAA20, #2C5F2D)" }}
           />
+
+          {post.coverImage && (
+            <ImagePlaceholder
+              width={1200}
+              height={630}
+              src={post.coverImage}
+              alt=""
+              rounded="rounded-none"
+              sizes="(max-width: 768px) 100vw, 600px"
+            />
+          )}
 
           <div className="p-8">
             {/* Category badge */}
@@ -65,7 +77,18 @@ export default function PostCard({ post, featured = false }: PostCardProps) {
 
   return (
     <Link href={`/writings/${post.slug}`} className="group block">
-      <article className="h-full rounded-xl bg-white border border-[#E8D5B7] overflow-hidden card-hover p-6 flex flex-col">
+      <article className="h-full rounded-xl bg-white border border-[#E8D5B7] overflow-hidden card-hover flex flex-col">
+        {post.coverImage && (
+          <ImagePlaceholder
+            width={1200}
+            height={630}
+            src={post.coverImage}
+            alt=""
+            rounded="rounded-none"
+            sizes="(max-width: 640px) 100vw, 400px"
+          />
+        )}
+        <div className="p-6 flex flex-col flex-1">
         <div className="flex items-center gap-2 mb-3">
           <span
             className={`text-xs font-body font-medium px-2.5 py-0.5 rounded-full ${catStyle.bg} ${catStyle.text}`}
@@ -101,6 +124,7 @@ export default function PostCard({ post, featured = false }: PostCardProps) {
             {post.readTime} min
           </span>
           <span>{formatDate(post.publishedAt)}</span>
+        </div>
         </div>
       </article>
     </Link>

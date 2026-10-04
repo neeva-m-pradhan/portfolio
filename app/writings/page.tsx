@@ -5,6 +5,7 @@ import PostCard from "@/components/ui/PostCard";
 import SectionReveal from "@/components/ui/SectionReveal";
 import NewsletterForm from "@/components/ui/NewsletterForm";
 import GoldButton from "@/components/ui/GoldButton";
+import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
 import { featuredBook, identity } from "@/lib/data";
 import { ExternalLink } from "lucide-react";
 import type { Post } from "@/types";
@@ -66,14 +67,15 @@ export default async function WritingsPage() {
       <section className="bg-white border-b border-[#E8D5B7] py-10">
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex flex-col sm:flex-row items-center gap-6 bg-[#F9F7F2] rounded-2xl p-6 border border-[#E8D5B7]">
-            <div
-              className="w-24 h-32 rounded-xl flex-shrink-0 flex items-center justify-center text-center shadow-gold"
-              style={{ background: "linear-gradient(135deg, #2A2200, #8B7500)" }}
-            >
-              <span className="font-cormorant text-sm italic text-[#F0E49A] px-2 leading-tight">
-                The Best of<br />Both Worlds
-              </span>
-            </div>
+            <ImagePlaceholder
+              width={512}
+              height={704}
+              tone="dark"
+              alt={`${featuredBook.title} book cover`}
+              sizes="96px"
+              rounded="rounded-xl"
+              className="w-24 flex-shrink-0 shadow-gold"
+            />
             <div className="flex-1 text-center sm:text-left">
               <p className="text-xs text-[#8B7500] tracking-widest uppercase font-body mb-1">Published Work</p>
               <h2 className="font-heading text-xl font-semibold text-[#1C1A14] mb-1">

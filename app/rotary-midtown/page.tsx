@@ -1,6 +1,7 @@
 import { rotaryData, organizations } from "@/lib/data";
 import SectionReveal from "@/components/ui/SectionReveal";
 import GoldButton from "@/components/ui/GoldButton";
+import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
 import { ExternalLink, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -61,6 +62,16 @@ export default function RotaryMidtownPage() {
       </section>
 
       <section className="py-20 max-w-7xl mx-auto px-6">
+        <SectionReveal className="mb-16">
+          <ImagePlaceholder
+            width={1600}
+            height={640}
+            label="Club banner"
+            alt="Rotary Club of Kathmandu Mid-Town service project"
+            sizes="(max-width: 1280px) 100vw, 1232px"
+          />
+        </SectionReveal>
+
         {/* About */}
         <div className="grid md:grid-cols-2 gap-16 mb-20">
           <SectionReveal>
