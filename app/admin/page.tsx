@@ -4,39 +4,95 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   PenSquare, FileText, Eye, Trash2, Plus, LogOut,
-  TrendingUp, BookOpen, Star, Archive, Edit3, Home
+  BookOpen, Star, Edit3, Home, Search, ChevronLeft, ChevronRight
 } from "lucide-react";
 import { formatDateShort } from "@/lib/utils";
-import { labelFor, colorsFor } from "@/lib/categories";
+import { CATEGORIES, labelFor, colorsFor } from "@/lib/categories";
 import type { Post } from "@/types";
 
 type TabFilter = "ALL" | "PUBLISHED" | "DRAFT" | "ARCHIVED";
 
+const PAGE_SIZE = 50;
+
+interface Counts {
+  ALL: number;
+  PUBLISHED: number;
+  DRAFT: number;
+  ARCHIVED: number;
+  featured: number;
+}
+const EMPTY_COUNTS: Counts = { ALL: 0, PUBLISHED: 0, DRAFT: 0, ARCHIVED: 0, featured: 0 };
+
 export default function AdminDashboard() {
   const router = useRouter();
   const [posts, setPosts] = useState<Post[]>([]);
+  const [counts, setCounts] = useState<Counts>(EMPTY_COUNTS);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [filter, setFilter] = useState<TabFilter>("ALL");
+  const [category, setCategory] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [reloadKey, setReloadKey] = useState(0);
   const [deleting, setDeleting] = useState<string | null>(null);
 
-  const fetchPosts = useCallback(async () => {
-    setLoading(true);
-    const params = new URLSearchParams({ admin: "true", pageSize: "100" });
-    if (filter !== "ALL") params.set("status", filter);
-    const res = await fetch(`/api/posts?${params}`);
-    const data = await res.json();
-    setPosts(data.posts ?? []);
-    setLoading(false);
-  }, [filter]);
+  // Debounce the search box so we don't query on every keystroke.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setSearch(searchInput.trim());
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [searchInput]);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { fetchPosts(); }, [fetchPosts]);
+  useEffect(() => {
+    let ignore = false;
+    const params = new URLSearchParams({ admin: "true", pageSize: String(PAGE_SIZE), page: String(page) });
+    if (filter !== "ALL") params.set("status", filter);
+    if (category) params.set("category", category);
+    if (search) params.set("q", search);
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLoading(true);
+    fetch(`/api/posts?${params}`)
+      .then(async (res) => {
+        if (!res.ok) throw new Error(String(res.status));
+        return res.json();
+      })
+      .then((data) => {
+        if (ignore) return;
+        // Deleting the last row of a page: step back instead of showing an empty page.
+        if ((data.posts ?? []).length === 0 && page > 1) {
+          setPage(page - 1);
+          return;
+        }
+        setPosts(data.posts ?? []);
+        setTotal(data.total ?? 0);
+        setTotalPages(Math.max(1, data.totalPages ?? 1));
+        setCounts(data.counts ?? EMPTY_COUNTS);
+        setLoadError(false);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (ignore) return;
+        setLoadError(true);
+        setLoading(false);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [filter, category, search, page, reloadKey]);
+
+  const reload = useCallback(() => setReloadKey((k) => k + 1), []);
 
   const handleDelete = async (id: string, title: string) => {
     if (!confirm(`Delete "${title}"? This cannot be undone.`)) return;
     setDeleting(id);
     await fetch(`/api/posts/${id}`, { method: "DELETE" });
-    await fetchPosts();
+    reload();
     setDeleting(null);
   };
 
@@ -47,22 +103,24 @@ export default function AdminDashboard() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: newStatus }),
     });
-    await fetchPosts();
+    reload();
   };
 
   const stats = {
-    total: posts.length,
-    published: posts.filter((p) => p.status === "PUBLISHED").length,
-    drafts: posts.filter((p) => p.status === "DRAFT").length,
-    featured: posts.filter((p) => p.featured).length,
+    total: counts.ALL,
+    published: counts.PUBLISHED,
+    drafts: counts.DRAFT,
+    featured: counts.featured,
   };
 
   const tabs: { key: TabFilter; label: string; count: number }[] = [
-    { key: "ALL", label: "All Posts", count: stats.total },
-    { key: "PUBLISHED", label: "Published", count: stats.published },
-    { key: "DRAFT", label: "Drafts", count: stats.drafts },
-    { key: "ARCHIVED", label: "Archived", count: posts.filter((p) => p.status === "ARCHIVED").length },
+    { key: "ALL", label: "All Posts", count: counts.ALL },
+    { key: "PUBLISHED", label: "Published", count: counts.PUBLISHED },
+    { key: "DRAFT", label: "Drafts", count: counts.DRAFT },
+    { key: "ARCHIVED", label: "Archived", count: counts.ARCHIVED },
   ];
+
+  const hasFilters = filter !== "ALL" || category !== "" || search !== "";
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -129,12 +187,16 @@ export default function AdminDashboard() {
           </Link>
         </div>
 
-        {/* Tabs */}
-        <div className="flex gap-1 mb-6 bg-white rounded-lg border border-gray-200 p-1 w-fit">
+        {/* Filters */}
+        <div className="flex flex-col lg:flex-row lg:items-center gap-3 mb-6">
+        <div className="flex gap-1 bg-white rounded-lg border border-gray-200 p-1 w-fit max-w-full overflow-x-auto">
           {tabs.map((tab) => (
             <button
               key={tab.key}
-              onClick={() => setFilter(tab.key)}
+              onClick={() => {
+                setFilter(tab.key);
+                setPage(1);
+              }}
               className={`flex items-center gap-1.5 px-4 py-1.5 rounded-md text-xs font-body font-medium transition-all ${
                 filter === tab.key
                   ? "bg-gray-900 text-white"
@@ -153,6 +215,35 @@ export default function AdminDashboard() {
           ))}
         </div>
 
+          <div className="flex flex-1 flex-col sm:flex-row gap-3 lg:justify-end">
+            <div className="relative sm:w-64">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <input
+                type="search"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Search title or excerpt"
+                aria-label="Search posts"
+                className="w-full pl-9 pr-3 py-2 rounded-lg border border-gray-200 bg-white text-sm font-body text-gray-900 focus:outline-none focus:border-[#8B7500]"
+              />
+            </div>
+            <select
+              value={category}
+              onChange={(e) => {
+                setCategory(e.target.value);
+                setPage(1);
+              }}
+              aria-label="Filter by category"
+              className="px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm font-body text-gray-700 focus:outline-none focus:border-[#8B7500]"
+            >
+              <option value="">All categories</option>
+              {CATEGORIES.map((c) => (
+                <option key={c.key} value={c.key}>{c.label}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
         {/* Posts Table */}
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
           {loading ? (
@@ -160,10 +251,37 @@ export default function AdminDashboard() {
           ) : posts.length === 0 ? (
             <div className="py-20 text-center">
               <BookOpen size={32} className="mx-auto text-gray-300 mb-3" />
-              <p className="font-body text-gray-500 text-sm">No posts yet.</p>
-              <Link href="/admin/posts/new" className="inline-block mt-3 text-sm font-body text-[#8B7500] hover:underline">
-                Create your first post →
-              </Link>
+              {loadError ? (
+                <>
+                  <p className="font-body text-gray-500 text-sm">Couldn&apos;t load posts.</p>
+                  <button onClick={reload} className="mt-3 text-sm font-body text-[#8B7500] hover:underline">
+                    Try again
+                  </button>
+                </>
+              ) : hasFilters ? (
+                <>
+                  <p className="font-body text-gray-500 text-sm">No posts match these filters.</p>
+                  <button
+                    onClick={() => {
+                      setFilter("ALL");
+                      setCategory("");
+                      setSearchInput("");
+                      setSearch("");
+                      setPage(1);
+                    }}
+                    className="mt-3 text-sm font-body text-[#8B7500] hover:underline"
+                  >
+                    Clear filters
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p className="font-body text-gray-500 text-sm">No posts yet.</p>
+                  <Link href="/admin/posts/new" className="inline-block mt-3 text-sm font-body text-[#8B7500] hover:underline">
+                    Create your first post →
+                  </Link>
+                </>
+              )}
             </div>
           ) : (
             <table className="w-full">
@@ -171,7 +289,7 @@ export default function AdminDashboard() {
                 <tr>
                   <th className="text-left px-5 py-3 text-xs font-body font-medium text-gray-500 uppercase tracking-wide">Title</th>
                   <th className="text-left px-4 py-3 text-xs font-body font-medium text-gray-500 uppercase tracking-wide hidden md:table-cell">Category</th>
-                  <th className="text-left px-4 py-3 text-xs font-body font-medium text-gray-500 uppercase tracking-wide hidden lg:table-cell">Date</th>
+                  <th className="text-left px-4 py-3 text-xs font-body font-medium text-gray-500 uppercase tracking-wide hidden lg:table-cell">Updated</th>
                   <th className="text-left px-4 py-3 text-xs font-body font-medium text-gray-500 uppercase tracking-wide">Status</th>
                   <th className="px-4 py-3 text-xs font-body font-medium text-gray-500 uppercase tracking-wide text-right">Actions</th>
                 </tr>
@@ -196,7 +314,7 @@ export default function AdminDashboard() {
                         </span>
                       </td>
                       <td className="px-4 py-4 text-xs text-gray-400 font-body hidden lg:table-cell">
-                        {formatDateShort(post.publishedAt ?? post.createdAt)}
+                        {formatDateShort(post.updatedAt)}
                       </td>
                       <td className="px-4 py-4">
                         <button
@@ -249,6 +367,35 @@ export default function AdminDashboard() {
             </table>
           )}
         </div>
+
+        {total > 0 && (
+          <div className="flex items-center justify-between mt-4 text-xs font-body text-gray-500">
+            <span>
+              {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, total)} of {total}
+            </span>
+            {totalPages > 1 && (
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setPage(page - 1)}
+                  disabled={page <= 1 || loading}
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-40 disabled:hover:bg-white"
+                >
+                  <ChevronLeft size={13} /> Prev
+                </button>
+                <span>
+                  Page {page} of {totalPages}
+                </span>
+                <button
+                  onClick={() => setPage(page + 1)}
+                  disabled={page >= totalPages || loading}
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-40 disabled:hover:bg-white"
+                >
+                  Next <ChevronRight size={13} />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
