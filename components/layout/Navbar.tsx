@@ -36,12 +36,17 @@ export default function Navbar() {
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setOpen(false); setDropdownOpen(false); }, [pathname]);
 
+  // Every public page opens on a dark hero, so links must be light until the bar gets its cream background.
+  const onDark = !scrolled && !open && !pathname.startsWith("/admin");
+  const linkColor = onDark ? "text-[#E8DFC8] hover:text-[var(--gold-light)]" : "text-[#3A3520] hover:text-[var(--gold)]";
+  const activeColor = onDark ? "text-[var(--gold-light)]" : "text-[var(--gold)]";
+
   const isActive = (path: string) => path === "/" ? pathname === "/" : pathname.startsWith(path);
 
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        scrolled
+        scrolled || open
           ? "bg-[#F9F7F2]/95 backdrop-blur-md shadow-sm border-b border-[#E8D5B7]"
           : "bg-transparent"
       }`}
@@ -51,12 +56,12 @@ export default function Navbar() {
         {/* Logo */}
         <Link href="/" className="flex flex-col leading-none group">
           <span
-            className="font-heading text-xl font-semibold tracking-wide"
-            style={{ color: "var(--gold)" }}
+            className="font-heading text-xl font-semibold tracking-wide transition-colors"
+            style={{ color: onDark ? "var(--gold-light)" : "var(--gold)" }}
           >
             Neeva M. Pradhan
           </span>
-          <span className="text-xs text-[#8A7A5A] tracking-widest uppercase font-body">
+          <span className={`text-xs tracking-widest uppercase font-body transition-colors ${onDark ? "text-[#C8BFAA]" : "text-[#8A7A5A]"}`}>
             Author · Philanthropist
           </span>
         </Link>
@@ -67,9 +72,11 @@ export default function Navbar() {
             link.dropdown ? (
               <li key={link.label} className="relative">
                 <button
-                  className={`nav-link flex items-center gap-1 text-sm font-body text-[#3A3520] hover:text-[var(--gold)] transition-colors ${
-                    dropdownOpen ? "text-[var(--gold)]" : ""
+                  className={`nav-link flex items-center gap-1 text-sm font-body transition-colors ${
+                    dropdownOpen ? activeColor : linkColor
                   }`}
+                  aria-expanded={dropdownOpen}
+                  aria-haspopup="true"
                   onClick={() => setDropdownOpen(!dropdownOpen)}
                   onBlur={() => setTimeout(() => setDropdownOpen(false), 150)}
                 >
@@ -108,9 +115,7 @@ export default function Navbar() {
                 <Link
                   href={link.path}
                   className={`nav-link text-sm font-body transition-colors ${
-                    isActive(link.path)
-                      ? "text-[var(--gold)] active"
-                      : "text-[#3A3520] hover:text-[var(--gold)]"
+                    isActive(link.path) ? `${activeColor} active` : linkColor
                   }`}
                 >
                   {link.label}
@@ -122,9 +127,10 @@ export default function Navbar() {
 
         {/* Mobile Toggle */}
         <button
-          className="md:hidden p-2 text-[#3A3520] hover:text-[var(--gold)] transition-colors"
+          className={`md:hidden p-2 transition-colors ${linkColor}`}
           onClick={() => setOpen(!open)}
           aria-label="Toggle menu"
+          aria-expanded={open}
         >
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
