@@ -1,7 +1,7 @@
 # Deploys to Vercel with a token instead of Vercel's Git integration, so any
 # contributor with push access can ship (Hobby plan blocks deploys from commit
 # authors who aren't the project owner). Needs repo secrets:
-#   VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID
+#   VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID, SESSION_SECRET, DATABASE_URL
 # (see docs/DEPLOYMENT.md). Runtime env vars stay in the Vercel project.
 name: Deploy to Vercel
 
@@ -30,7 +30,12 @@ jobs:
       - run: npm ci
       - name: Pull Vercel project settings and env vars
         run: npx vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+      # Vercel won't hand "Sensitive" env vars to `vercel pull`, so the values the
+      # build itself reads must come from GitHub secrets too.
       - name: Build
         run: npx vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
       - name: Deploy
         run: npx vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}

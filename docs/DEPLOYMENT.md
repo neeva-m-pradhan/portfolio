@@ -64,8 +64,14 @@ variables → Actions (never in Vercel env vars, never in `.env`):
 | `VERCEL_TOKEN` | Vercel → Account Settings → Tokens (create it in the account that owns the project) |
 | `VERCEL_ORG_ID` | `.vercel/project.json` after `npx vercel link` (`orgId`), or the team/account ID in Vercel settings |
 | `VERCEL_PROJECT_ID` | same file (`projectId`), or Project → Settings → General |
+| `SESSION_SECRET` | same value as in Vercel (the build imports `lib/session.ts`) |
+| `DATABASE_URL` | same value as in Vercel (pages query the DB while building) |
 
-Runtime variables (DB, session, Cloudinary, `CRON_SECRET`) stay in the Vercel project.
+`vercel pull` cannot download variables marked "Sensitive", so the last two are
+duplicated here for the build step. Every runtime variable (DB, session,
+Cloudinary, `CRON_SECRET`, admin) must still be set in the Vercel project, since
+the deployed functions read them from there. If you change `SESSION_SECRET` or
+`DATABASE_URL`, update both places.
 
 ## Supabase keep-alive
 
