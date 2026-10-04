@@ -1,13 +1,16 @@
-import { Suspense } from "react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { PostStatus } from "@prisma/client";
+import { PostStatus, type Prisma } from "@prisma/client";
 import PostCard from "@/components/ui/PostCard";
 import SectionReveal from "@/components/ui/SectionReveal";
 import NewsletterForm from "@/components/ui/NewsletterForm";
 import GoldButton from "@/components/ui/GoldButton";
 import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
 import { featuredBook, identity } from "@/lib/data";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Search, ChevronLeft, ChevronRight } from "lucide-react";
+import { CATEGORIES, isCategory, labelFor } from "@/lib/categories";
+import { parsePage, searchFilter } from "@/lib/post-query";
 import type { Post } from "@/types";
 
 export const metadata = {
@@ -15,28 +18,98 @@ export const metadata = {
   description: "Memoirs, articles, and reflections on culture, identity, mindfulness, and bridging East and West.",
 };
 
-async function getPosts() {
+const PAGE_SIZE = 9;
+
+const listSelect = {
+  id: true, title: true, slug: true, excerpt: true,
+  coverImage: true, category: true, status: true,
+  featured: true, readTime: true, tags: true,
+  publishedAt: true, createdAt: true, updatedAt: true,
+} satisfies Prisma.PostSelect;
+
+const publishedNow = (): Prisma.PostWhereInput => ({
+  status: PostStatus.PUBLISHED,
+  publishedAt: { lte: new Date() },
+});
+
+async function getPosts(opts: { page: number; category: string | null; q: string; browse: boolean }) {
+  // "Browse" (no filters, page 1) shows featured posts on top, so the paginated list excludes them.
+  // Any filter/search shows one flat, paginated list of everything that matches.
+  const published = publishedNow();
+  const where: Prisma.PostWhereInput = {
+    ...published,
+    ...(opts.category && { category: opts.category }),
+    ...(opts.q && searchFilter(opts.q)),
+    ...(opts.browse && { featured: false }),
+  };
   try {
-    return await prisma.post.findMany({
-      where: { status: PostStatus.PUBLISHED, publishedAt: { lte: new Date() } },
-      orderBy: [{ featured: "desc" }, { publishedAt: "desc" }],
-      select: {
-        id: true, title: true, slug: true, excerpt: true,
-        coverImage: true, category: true, status: true,
-        featured: true, readTime: true, tags: true,
-        publishedAt: true, createdAt: true, updatedAt: true,
-        content: false,
-      },
-    });
+    const [featured, rest, total] = await Promise.all([
+      opts.browse
+        ? prisma.post.findMany({
+            where: { ...published, featured: true },
+            orderBy: { publishedAt: "desc" },
+            select: listSelect,
+          })
+        : Promise.resolve([]),
+      prisma.post.findMany({
+        where,
+        orderBy: { publishedAt: "desc" },
+        skip: (opts.page - 1) * PAGE_SIZE,
+        take: PAGE_SIZE,
+        select: listSelect,
+      }),
+      prisma.post.count({ where }),
+    ]);
+    return { featured, rest, total };
   } catch {
-    return [];
+    return { featured: [], rest: [], total: 0 };
   }
 }
 
-export default async function WritingsPage() {
-  const posts = await getPosts();
-  const featured = (posts as unknown as Post[]).filter((p) => p.featured);
-  const rest = (posts as unknown as Post[]).filter((p) => !p.featured);
+function writingsHref(params: { category?: string | null; q?: string; page?: number }) {
+  const sp = new URLSearchParams();
+  if (params.category) sp.set("category", params.category);
+  if (params.q) sp.set("q", params.q);
+  if (params.page && params.page > 1) sp.set("page", String(params.page));
+  const qs = sp.toString();
+  return qs ? `/writings?${qs}` : "/writings";
+}
+
+function pageWindow(current: number, last: number): number[] {
+  const start = Math.max(1, Math.min(current - 2, last - 4));
+  const end = Math.min(last, start + 4);
+  return Array.from({ length: end - start + 1 }, (_, i) => start + i);
+}
+
+export default async function WritingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const sp = await searchParams;
+  const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+  const categoryParam = first(sp.category);
+  const category = isCategory(categoryParam) ? categoryParam : null;
+  const q = (first(sp.q) ?? "").trim().slice(0, 100);
+  const requestedPage = parsePage(first(sp.page));
+  const filtered = Boolean(category || q);
+  const browse = !filtered && requestedPage === 1;
+
+  const { featured: featuredRaw, rest: restRaw, total } = await getPosts({
+    page: requestedPage,
+    category,
+    q,
+    browse,
+  });
+  // Out-of-range page (e.g. a stale link): send to the last real page.
+  if (total > 0 && requestedPage > Math.max(1, Math.ceil(total / PAGE_SIZE))) {
+    redirect(writingsHref({ category, q, page: Math.ceil(total / PAGE_SIZE) }));
+  }
+  const featured = featuredRaw as unknown as Post[];
+  const rest = restRaw as unknown as Post[];
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const page = requestedPage;
+  const hasAny = featured.length > 0 || total > 0;
 
   return (
     <div className="page-enter pt-[var(--nav-height)]">
@@ -96,6 +169,53 @@ export default async function WritingsPage() {
       </section>
 
       <div className="max-w-7xl mx-auto px-6 py-20">
+        {/* Filters */}
+        <div className="mb-12 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <nav aria-label="Filter by category" className="flex flex-wrap gap-2">
+            {[{ key: null, label: "All" }, ...CATEGORIES].map((c) => {
+              const active = (c.key ?? null) === category;
+              return (
+                <Link
+                  key={c.key ?? "all"}
+                  href={writingsHref({ category: c.key, q })}
+                  aria-current={active ? "page" : undefined}
+                  className={`px-4 py-1.5 rounded-full text-xs font-body font-medium border transition-colors ${
+                    active
+                      ? "bg-[#8B7500] border-[#8B7500] text-white"
+                      : "bg-white border-[#E8D5B7] text-[#5A5238] hover:border-[#8B7500] hover:text-[#8B7500]"
+                  }`}
+                >
+                  {c.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <form action="/writings" method="get" role="search" className="relative w-full lg:w-72">
+            {category && <input type="hidden" name="category" value={category} />}
+            <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8A7A5A]" />
+            <input
+              type="search"
+              name="q"
+              defaultValue={q}
+              maxLength={100}
+              placeholder="Search writings"
+              aria-label="Search writings"
+              className="w-full pl-9 pr-4 py-2 rounded-full border border-[#E8D5B7] bg-white text-sm font-body text-[#1C1A14] placeholder-[#B0A080] focus:outline-none focus:border-[#8B7500]"
+            />
+          </form>
+        </div>
+
+        {filtered && (
+          <p className="mb-8 text-sm font-body text-[#5A5238]" aria-live="polite">
+            {total} {total === 1 ? "result" : "results"}
+            {category && <> in <strong>{labelFor(category)}</strong></>}
+            {q && <> for &ldquo;{q}&rdquo;</>}
+            {" · "}
+            <Link href="/writings" className="text-[#8B7500] hover:underline">Clear</Link>
+          </p>
+        )}
+
         {/* Featured Posts */}
         {featured.length > 0 && (
           <div className="mb-16">
@@ -121,7 +241,7 @@ export default async function WritingsPage() {
             <SectionReveal className="mb-8">
               <div className="flex items-center gap-3">
                 <span className="text-xs text-[#8B7500] tracking-widest uppercase font-body">
-                  {featured.length > 0 ? "More Writings" : "All Writings"}
+                  {filtered ? "Results" : featured.length > 0 ? "More Writings" : "All Writings"}
                 </span>
                 <div className="h-px flex-1 bg-[#E8D5B7]" />
               </div>
@@ -136,12 +256,65 @@ export default async function WritingsPage() {
           </div>
         )}
 
-        {posts.length === 0 && (
+        {totalPages > 1 && (
+          <nav aria-label="Pagination" className="mt-14 flex items-center justify-center gap-2 text-sm font-body">
+            {page > 1 ? (
+              <Link
+                href={writingsHref({ category, q, page: page - 1 })}
+                rel="prev"
+                className="flex items-center gap-1 px-3 py-2 rounded-full border border-[#E8D5B7] bg-white text-[#5A5238] hover:border-[#8B7500] hover:text-[#8B7500] transition-colors"
+              >
+                <ChevronLeft size={14} /> Prev
+              </Link>
+            ) : (
+              <span className="flex items-center gap-1 px-3 py-2 text-[#C8BFAA]"><ChevronLeft size={14} /> Prev</span>
+            )}
+            {pageWindow(page, totalPages).map((n) => (
+              <Link
+                key={n}
+                href={writingsHref({ category, q, page: n })}
+                aria-current={n === page ? "page" : undefined}
+                className={`w-9 h-9 flex items-center justify-center rounded-full border transition-colors ${
+                  n === page
+                    ? "bg-[#8B7500] border-[#8B7500] text-white"
+                    : "bg-white border-[#E8D5B7] text-[#5A5238] hover:border-[#8B7500] hover:text-[#8B7500]"
+                }`}
+              >
+                {n}
+              </Link>
+            ))}
+            {page < totalPages ? (
+              <Link
+                href={writingsHref({ category, q, page: page + 1 })}
+                rel="next"
+                className="flex items-center gap-1 px-3 py-2 rounded-full border border-[#E8D5B7] bg-white text-[#5A5238] hover:border-[#8B7500] hover:text-[#8B7500] transition-colors"
+              >
+                Next <ChevronRight size={14} />
+              </Link>
+            ) : (
+              <span className="flex items-center gap-1 px-3 py-2 text-[#C8BFAA]">Next <ChevronRight size={14} /></span>
+            )}
+          </nav>
+        )}
+
+        {!hasAny && (
           <div className="text-center py-20">
-            <p className="font-heading text-3xl text-[#C8BFAA] mb-3">More coming soon</p>
-            <p className="font-body text-[#8A7A5A] text-sm">
-              New reflections are being written. Check back soon.
-            </p>
+            {filtered ? (
+              <>
+                <p className="font-heading text-3xl text-[#C8BFAA] mb-3">Nothing found</p>
+                <p className="font-body text-[#8A7A5A] text-sm">
+                  Try a different search or{" "}
+                  <Link href="/writings" className="text-[#8B7500] hover:underline">view all writings</Link>.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="font-heading text-3xl text-[#C8BFAA] mb-3">More coming soon</p>
+                <p className="font-body text-[#8A7A5A] text-sm">
+                  New reflections are being written. Check back soon.
+                </p>
+              </>
+            )}
           </div>
         )}
       </div>
