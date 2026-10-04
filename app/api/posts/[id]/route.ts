@@ -3,7 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { calculateReadTime } from "@/lib/utils";
 import { sanitizePostContent } from "@/lib/sanitize";
 import { normalizeYouTubeUrl } from "@/lib/youtube";
-import { PostStatus, Category } from "@prisma/client";
+import { PostStatus } from "@prisma/client";
+import { isCategory } from "@/lib/categories";
 import { requireAdmin } from "@/lib/auth";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -43,6 +44,10 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
       return NextResponse.json({ error: "Post not found." }, { status: 404 });
     }
 
+    if (category !== undefined && !isCategory(category)) {
+      return NextResponse.json({ error: "Invalid category." }, { status: 400 });
+    }
+
     const updates: Record<string, unknown> = {};
 
     if (title !== undefined) updates.title = title.trim();
@@ -56,7 +61,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
     if (videoUrl !== undefined) updates.videoUrl = normalizeYouTubeUrl(videoUrl);
     if (externalLink !== undefined) updates.externalLink = externalLink?.trim() || null;
     if (externalLinkLabel !== undefined) updates.externalLinkLabel = externalLinkLabel?.trim() || null;
-    if (category !== undefined) updates.category = category as Category;
+    if (category !== undefined) updates.category = category;
     if (featured !== undefined) updates.featured = Boolean(featured);
     if (tags !== undefined) updates.tags = JSON.stringify(Array.isArray(tags) ? tags : []);
 

@@ -2,15 +2,15 @@
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Save, Eye, ArrowLeft, X, Plus, Star, Upload, Loader2 } from "lucide-react";
-import { createSlug, categoryLabels } from "@/lib/utils";
-import type { Post, PostFormData, Category, PostStatus } from "@/types";
+import { createSlug } from "@/lib/utils";
+import { CATEGORIES, DEFAULT_CATEGORY } from "@/lib/categories";
+import type { Post, PostFormData, PostStatus } from "@/types";
 
 interface PostFormProps {
   initialData?: Post;
   mode: "create" | "edit";
 }
 
-const categories: Category[] = ["WRITING", "MINDFULNESS", "CULTURE", "LEADERSHIP", "PHILANTHROPY", "PERSONAL"];
 
 export default function PostForm({ initialData, mode }: PostFormProps) {
   const router = useRouter();
@@ -28,7 +28,7 @@ export default function PostForm({ initialData, mode }: PostFormProps) {
     videoUrl: initialData?.videoUrl ?? "",
     externalLink: initialData?.externalLink ?? "",
     externalLinkLabel: initialData?.externalLinkLabel ?? "",
-    category: (initialData?.category as Category) ?? "WRITING",
+    category: initialData?.category ?? DEFAULT_CATEGORY,
     status: (initialData?.status as PostStatus) ?? "DRAFT",
     featured: initialData?.featured ?? false,
     tags: initialData ? (() => { try { return JSON.parse(initialData.tags); } catch { return []; } })() : [],
@@ -300,18 +300,18 @@ export default function PostForm({ initialData, mode }: PostFormProps) {
             <div className="bg-white rounded-xl border border-gray-200 p-5">
               <h3 className="font-body font-semibold text-gray-800 text-sm mb-4">Category</h3>
               <div className="grid grid-cols-2 gap-2">
-                {categories.map((cat) => (
+                {CATEGORIES.map(({ key, label }) => (
                   <button
-                    key={cat}
+                    key={key}
                     type="button"
-                    onClick={() => update("category", cat)}
+                    onClick={() => update("category", key)}
                     className={`px-3 py-2 rounded-lg text-xs font-body font-medium transition-all text-left ${
-                      form.category === cat
+                      form.category === key
                         ? "bg-gray-900 text-white"
                         : "bg-gray-50 text-gray-600 hover:bg-gray-100"
                     }`}
                   >
-                    {categoryLabels[cat]}
+                    {label}
                   </button>
                 ))}
               </div>

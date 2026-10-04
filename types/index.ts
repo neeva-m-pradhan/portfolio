@@ -1,3 +1,5 @@
+import type { Category } from "@/lib/categories";
+
 export interface Post {
   id: string;
   title: string;
@@ -18,7 +20,7 @@ export interface Post {
   updatedAt: Date;
 }
 
-export type Category = "WRITING" | "MINDFULNESS" | "CULTURE" | "LEADERSHIP" | "PHILANTHROPY" | "PERSONAL";
+export type { Category };
 export type PostStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
 
 export interface PostFormData {

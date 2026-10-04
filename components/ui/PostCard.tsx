@@ -1,7 +1,8 @@
 import Link from "next/link";
 import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
 import { Clock, Tag } from "lucide-react";
-import { formatDate, parseTags, categoryColors, categoryLabels } from "@/lib/utils";
+import { formatDate, parseTags } from "@/lib/utils";
+import { labelFor, colorsFor } from "@/lib/categories";
 import type { Post } from "@/types";
 
 interface PostCardProps {
@@ -11,7 +12,7 @@ interface PostCardProps {
 
 export default function PostCard({ post, featured = false }: PostCardProps) {
   const tags = parseTags(post.tags);
-  const catStyle = categoryColors[post.category] ?? categoryColors.WRITING;
+  const catStyle = colorsFor(post.category);
 
   if (featured) {
     return (
@@ -40,7 +41,7 @@ export default function PostCard({ post, featured = false }: PostCardProps) {
               <span
                 className={`text-xs font-body font-medium px-3 py-1 rounded-full border ${catStyle.bg} ${catStyle.text} ${catStyle.border}`}
               >
-                {categoryLabels[post.category]}
+                {labelFor(post.category)}
               </span>
               {post.featured && (
                 <span className="text-xs font-body text-[#8B7500] bg-[#F9F0CC] px-2 py-0.5 rounded-full border border-[#E8D5B7]">
@@ -93,7 +94,7 @@ export default function PostCard({ post, featured = false }: PostCardProps) {
           <span
             className={`text-xs font-body font-medium px-2.5 py-0.5 rounded-full ${catStyle.bg} ${catStyle.text}`}
           >
-            {categoryLabels[post.category]}
+            {labelFor(post.category)}
           </span>
         </div>
 

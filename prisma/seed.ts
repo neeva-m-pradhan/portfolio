@@ -1,7 +1,7 @@
 // prisma/seed.ts
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient, Category, PostStatus } from "@prisma/client";
+import { PrismaClient, PostStatus } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
@@ -63,7 +63,7 @@ async function main() {
 <p>If you're reading this in the midst of a busy day, I invite you to pause. Take three slow, conscious breaths. Notice where you are. Not metaphorically — literally. What room? What light? What sounds surround you?</p>
 
 <p>That's it. That's the beginning. And in my experience, every beginning brings you closer to what matters most.</p>`,
-      category: Category.MINDFULNESS,
+      category: "MINDFULNESS", // see lib/categories.ts
       status: PostStatus.PUBLISHED,
       featured: true,
       readTime: 6,
@@ -98,7 +98,7 @@ async function main() {
 <h2>An Invitation to Support</h2>
 
 <p>If Nepal's artistic heritage matters to you — if you believe that cultural diversity is not merely aesthetic but existential — I invite you to learn more about Daya Foundation's work. Whether through partnership, philanthropy, or simply spreading the word, every connection amplifies what we're able to do.</p>`,
-      category: Category.CULTURE,
+      category: "CULTURE", // see lib/categories.ts
       status: PostStatus.PUBLISHED,
       featured: true,
       readTime: 5,
@@ -127,7 +127,7 @@ async function main() {
 <p>The chapters I was most afraid to write were, in every case, the ones that resonated most with readers. The moments of cultural shame. The negotiations with family. The grief of distance. The unexpected gratitude for what displacement had taught me.</p>
 
 <p>If you're sitting with a story you're afraid to tell: write it. Not for publication — just for yourself. The act of writing is itself a form of understanding.</p>`,
-      category: Category.WRITING,
+      category: "WRITING", // see lib/categories.ts
       status: PostStatus.PUBLISHED,
       featured: false,
       readTime: 4,
@@ -152,7 +152,7 @@ async function main() {
 <p>When I bring Art of Living programs into organizations, I often draw on what I've learned through decades of Rotary service. The most effective leaders I know are servant leaders — people who understand that authority is given by those who follow, not claimed by those who lead.</p>
 
 <p>This reframe — from "I lead" to "I serve" — changes everything. It changes how you run meetings. How you listen. How you handle failure. How you celebrate others' success.</p>`,
-      category: Category.LEADERSHIP,
+      category: "LEADERSHIP", // see lib/categories.ts
       status: PostStatus.PUBLISHED,
       featured: false,
       readTime: 5,
@@ -181,7 +181,7 @@ async function main() {
 <p>Finally: gratitude. This one is almost clichéd at this point, but I will not omit it because the cliché doesn't diminish its power. Three things. Specific things. Not "my health" — but the exact way my grandson laughed on the phone yesterday. Not "my work" — but the precise moment a student's face changed in last week's workshop.</p>
 
 <p>Specificity is what gives gratitude its weight.</p>`,
-      category: Category.PERSONAL,
+      category: "PERSONAL", // see lib/categories.ts
       status: PostStatus.DRAFT,
       featured: false,
       readTime: 4,

@@ -4,7 +4,8 @@ import { ArrowLeft, Clock, Calendar, Tag, ExternalLink } from "lucide-react";
 import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { PostStatus } from "@prisma/client";
-import { formatDate, parseTags, categoryColors, categoryLabels } from "@/lib/utils";
+import { formatDate, parseTags } from "@/lib/utils";
+import { labelFor, colorsFor } from "@/lib/categories";
 import SectionReveal from "@/components/ui/SectionReveal";
 import GoldButton from "@/components/ui/GoldButton";
 import YouTubeEmbed from "@/components/ui/YouTubeEmbed";
@@ -43,7 +44,7 @@ export default async function PostPage({ params }: Props) {
   if (!post) notFound();
 
   const tags = parseTags(post.tags);
-  const catStyle = categoryColors[post.category] ?? categoryColors.WRITING;
+  const catStyle = colorsFor(post.category);
 
   // Fetch 2 related posts
   let related: { id: string; title: string; slug: string; excerpt: string; readTime: number; publishedAt: Date | null }[] = [];
@@ -82,7 +83,7 @@ export default async function PostPage({ params }: Props) {
             <span
               className={`text-xs font-body font-medium px-3 py-1 rounded-full border ${catStyle.bg} ${catStyle.text} ${catStyle.border}`}
             >
-              {categoryLabels[post.category]}
+              {labelFor(post.category)}
             </span>
           </div>
 

@@ -38,7 +38,7 @@ Each has its own page under `app/`:
 | `/writings/[slug]` | Single post |
 | `/contact` | Contact form → `/api/contact` |
 
-## Blog categories (`Category` enum, `prisma/schema.prisma`)
+## Blog categories (`lib/categories.ts`)
 
 `WRITING · MINDFULNESS · CULTURE · LEADERSHIP · PHILANTHROPY · PERSONAL`
 

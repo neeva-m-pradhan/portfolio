@@ -111,7 +111,7 @@ neeva-portfolio/
 | `Newsletter` | Subscriber list | email, name, active |
 | `AdminUser` | Login accounts (no roles) | email, passwordHash |
 
-**Categories:** WRITING · MINDFULNESS · CULTURE · LEADERSHIP · PHILANTHROPY · PERSONAL
+**Categories:** defined in `lib/categories.ts` (WRITING · MINDFULNESS · CULTURE · LEADERSHIP · PHILANTHROPY · PERSONAL). `Post.category` is a plain string column, not an enum. Adding/reordering = edit the constant only; renaming/removing also needs the SQL in `prisma/sql/categories-maintenance.sql`. `prisma/sql/001-category-enum-to-text.sql` is the one-time enum→text migration.
 **Statuses:** DRAFT · PUBLISHED · ARCHIVED
 
 ## Scripts

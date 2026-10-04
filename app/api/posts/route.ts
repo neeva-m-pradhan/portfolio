@@ -3,7 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { createSlug, calculateReadTime } from "@/lib/utils";
 import { sanitizePostContent } from "@/lib/sanitize";
 import { normalizeYouTubeUrl } from "@/lib/youtube";
-import { PostStatus, Category } from "@prisma/client";
+import { PostStatus } from "@prisma/client";
+import { isCategory, DEFAULT_CATEGORY } from "@/lib/categories";
 import { requireAdmin } from "@/lib/auth";
 
 // GET /api/posts - Fetch published posts (public) or all posts (admin)
@@ -12,7 +13,8 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const page = parseInt(searchParams.get("page") ?? "1");
     const pageSize = Math.min(parseInt(searchParams.get("pageSize") ?? "9"), 100);
-    const category = searchParams.get("category") as Category | null;
+    const categoryParam = searchParams.get("category");
+    const category = isCategory(categoryParam) ? categoryParam : null;
     const status = searchParams.get("status") as PostStatus | null;
     const featured = searchParams.get("featured");
     const adminParam = searchParams.get("admin") === "true";
@@ -91,6 +93,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Title, excerpt, and content are required." }, { status: 400 });
     }
 
+    if (category !== undefined && !isCategory(category)) {
+      return NextResponse.json({ error: "Invalid category." }, { status: 400 });
+    }
+
     const sanitizedContent = sanitizePostContent(content);
     const slug = createSlug(title);
     const readTime = calculateReadTime(sanitizedContent);
@@ -109,7 +115,7 @@ export async function POST(req: NextRequest) {
         videoUrl: normalizeYouTubeUrl(videoUrl),
         externalLink: externalLink?.trim() || null,
         externalLinkLabel: externalLinkLabel?.trim() || null,
-        category: category as Category,
+        category: category ?? DEFAULT_CATEGORY,
         status: status as PostStatus,
         featured: Boolean(featured),
         readTime,

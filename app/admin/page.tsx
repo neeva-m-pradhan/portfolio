@@ -6,7 +6,8 @@ import {
   PenSquare, FileText, Eye, Trash2, Plus, LogOut,
   TrendingUp, BookOpen, Star, Archive, Edit3, Home
 } from "lucide-react";
-import { formatDateShort, categoryLabels, categoryColors } from "@/lib/utils";
+import { formatDateShort } from "@/lib/utils";
+import { labelFor, colorsFor } from "@/lib/categories";
 import type { Post } from "@/types";
 
 type TabFilter = "ALL" | "PUBLISHED" | "DRAFT" | "ARCHIVED";
@@ -177,7 +178,7 @@ export default function AdminDashboard() {
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {posts.map((post) => {
-                  const catStyle = categoryColors[post.category];
+                  const catStyle = colorsFor(post.category);
                   return (
                     <tr key={post.id} className="hover:bg-gray-50 transition-colors group">
                       <td className="px-5 py-4">
@@ -190,8 +191,8 @@ export default function AdminDashboard() {
                         </div>
                       </td>
                       <td className="px-4 py-4 hidden md:table-cell">
-                        <span className={`text-xs font-body px-2.5 py-1 rounded-full ${catStyle?.bg} ${catStyle?.text}`}>
-                          {categoryLabels[post.category]}
+                        <span className={`text-xs font-body px-2.5 py-1 rounded-full ${catStyle.bg} ${catStyle.text}`}>
+                          {labelFor(post.category)}
                         </span>
                       </td>
                       <td className="px-4 py-4 text-xs text-gray-400 font-body hidden lg:table-cell">
