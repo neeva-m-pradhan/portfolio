@@ -10,6 +10,9 @@ import NewsletterForm from "@/components/ui/NewsletterForm";
 import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
 import type { Post } from "@/types";
 
+// The homepage was prerendered at build time, so new posts never appeared until a redeploy.
+export const revalidate = 60;
+
 async function getLatestPosts() {
   try {
     return await prisma.post.findMany({
