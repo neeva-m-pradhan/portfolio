@@ -13,6 +13,7 @@
 | `CLOUDINARY_API_KEY` | Yes | Cloudinary API key |
 | `CLOUDINARY_API_SECRET` | Yes | Cloudinary API secret |
 | `NEXT_PUBLIC_SITE_URL` | Yes | Full site URL (e.g. `https://neevapradhan.com`) |
+| `CRON_SECRET` | Yes (prod) | Random string; Vercel sends it as a Bearer token to `/api/cron/keepalive` |
 | `NEXT_PUBLIC_GA_ID` | No | Google Analytics measurement ID |
 
 Generate a secure session secret:
@@ -51,8 +52,16 @@ The Supabase connection pooler URL (`?pgbouncer=true`) is required for
 `DATABASE_URL` in serverless environments. Use the direct (non-pooled) URL
 only for `DIRECT_URL`.
 
+## Supabase keep-alive
+
+Free Supabase projects pause after 7 days without activity. `vercel.json`
+schedules a cron (every 3 days, 06:00 UTC) that calls `/api/cron/keepalive`,
+which runs `SELECT 1` through Prisma. Set `CRON_SECRET` in Vercel — the route
+returns 401 without it. Crons only run on production deployments.
+
 ## Production Checklist
 
+- [ ] `CRON_SECRET` set in Vercel (keep-alive cron)
 - [ ] Strong `SESSION_SECRET` (32+ chars, never committed)
 - [ ] Supabase project created, connection strings in `.env` / Vercel
 - [ ] Cloudinary account set up, credentials in `.env` / Vercel
