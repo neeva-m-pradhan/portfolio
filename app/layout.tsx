@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Lato, Cormorant_Garamond } from "next/font/google";
 import "@/styles/globals.css";
 import Navbar from "@/components/layout/Navbar";
@@ -27,7 +27,12 @@ const cormorant = Cormorant_Garamond({
   style: ["normal", "italic"],
 });
 
+export const viewport: Viewport = {
+  themeColor: "#F9F7F2",
+};
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://neevampradhan.com"),
   title: {
     default: "Neeva M. Pradhan | Author · Philanthropist · Mindfulness Leader",
     template: "%s | Neeva M. Pradhan",
@@ -67,8 +72,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${playfair.variable} ${lato.variable} ${cormorant.variable}`}>
       <body>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-full focus:bg-[#8B7500] focus:text-white focus:text-sm"
+        >
+          Skip to content
+        </a>
         <Navbar />
-        <main>{children}</main>
+        <main id="main">{children}</main>
         <Footer />
       </body>
     </html>

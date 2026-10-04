@@ -14,10 +14,11 @@ export default function SectionReveal({ children, className = "", delay = 0 }: S
     const el = ref.current;
     if (!el) return;
 
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setTimeout(() => el.classList.add("visible"), delay);
+          timer = setTimeout(() => el.classList.add("visible"), delay);
           observer.unobserve(el);
         }
       },
@@ -25,7 +26,10 @@ export default function SectionReveal({ children, className = "", delay = 0 }: S
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      clearTimeout(timer);
+    };
   }, [delay]);
 
   return (
