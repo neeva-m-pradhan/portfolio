@@ -6,17 +6,20 @@ import { normalizeYouTubeUrl } from "@/lib/youtube";
 import { PostStatus } from "@prisma/client";
 import { isCategory, DEFAULT_CATEGORY } from "@/lib/categories";
 import { requireAdmin } from "@/lib/auth";
+import { parsePage, searchFilter } from "@/lib/post-query";
+import type { Prisma } from "@prisma/client";
 
 // GET /api/posts - Fetch published posts (public) or all posts (admin)
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const page = parseInt(searchParams.get("page") ?? "1");
-    const pageSize = Math.min(parseInt(searchParams.get("pageSize") ?? "9"), 100);
+    const page = parsePage(searchParams.get("page"));
+    const pageSize = Math.min(Math.max(parsePage(searchParams.get("pageSize") ?? "9"), 1), 100);
     const categoryParam = searchParams.get("category");
     const category = isCategory(categoryParam) ? categoryParam : null;
     const status = searchParams.get("status") as PostStatus | null;
     const featured = searchParams.get("featured");
+    const search = searchFilter(searchParams.get("q"));
     const adminParam = searchParams.get("admin") === "true";
 
     // Admin flag requires authentication
@@ -29,7 +32,7 @@ export async function GET(req: NextRequest) {
 
     const skip = (page - 1) * pageSize;
 
-    const where: Record<string, unknown> = {};
+    const where: Prisma.PostWhereInput = {};
 
     if (!admin) {
       where.status = PostStatus.PUBLISHED;
@@ -40,13 +43,19 @@ export async function GET(req: NextRequest) {
 
     if (category) where.category = category;
     if (featured === "true") where.featured = true;
+    if (search) Object.assign(where, search);
 
-    const [posts, total] = await Promise.all([
+    // Admin lists show most recently edited first; the public site orders by publish date.
+    const orderBy: Prisma.PostOrderByWithRelationInput[] = admin
+      ? [{ updatedAt: "desc" }]
+      : [{ publishedAt: "desc" }, { createdAt: "desc" }];
+
+    const [posts, total, grouped, featuredCount] = await Promise.all([
       prisma.post.findMany({
         where,
         skip,
         take: pageSize,
-        orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
+        orderBy,
         select: {
           id: true,
           title: true,
@@ -61,11 +70,26 @@ export async function GET(req: NextRequest) {
           publishedAt: true,
           createdAt: true,
           updatedAt: true,
-          content: admin,
+          // list views never need the full body
         },
       }),
       prisma.post.count({ where }),
+      // Dashboard tab counts ignore the status filter but respect category + search.
+      admin
+        ? prisma.post.groupBy({ by: ["status"], where: { ...where, status: undefined }, _count: true })
+        : Promise.resolve([]),
+      admin ? prisma.post.count({ where: { ...where, status: undefined, featured: true } }) : Promise.resolve(0),
     ]);
+
+    const counts = admin
+      ? {
+          ALL: grouped.reduce((n, g) => n + g._count, 0),
+          PUBLISHED: grouped.find((g) => g.status === "PUBLISHED")?._count ?? 0,
+          DRAFT: grouped.find((g) => g.status === "DRAFT")?._count ?? 0,
+          ARCHIVED: grouped.find((g) => g.status === "ARCHIVED")?._count ?? 0,
+          featured: featuredCount,
+        }
+      : undefined;
 
     return NextResponse.json({
       posts,
@@ -73,6 +97,7 @@ export async function GET(req: NextRequest) {
       page,
       pageSize,
       totalPages: Math.ceil(total / pageSize),
+      ...(counts && { counts }),
     });
   } catch (error) {
     console.error("GET /api/posts error:", error);

@@ -10,6 +10,8 @@ All admin-only routes require a valid `neeva-admin-session` cookie (see
 | `GET` | `/api/posts` | Public | Published posts (add `?admin=true` for all) |
 | `GET` | `/api/posts?featured=true` | Public | Featured posts |
 | `GET` | `/api/posts?category=MINDFULNESS` | Public | Filter by category |
+| `GET` | `/api/posts?q=term&page=2&pageSize=9` | Public | Search title/excerpt; paginate (`pageSize` max 100) |
+| `GET` | `/api/posts?admin=true&status=DRAFT` | Admin | All statuses, newest-edited first; adds `counts` per status |
 | `POST` | `/api/posts` | Admin | Create post |
 | `GET` | `/api/posts/:id` | Public | Get by id or slug |
 | `PATCH` | `/api/posts/:id` | Admin | Update fields |
