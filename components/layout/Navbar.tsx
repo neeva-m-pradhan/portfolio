@@ -47,8 +47,10 @@ export default function Navbar() {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         scrolled || open
-          ? "bg-[#F9F7F2]/95 backdrop-blur-md shadow-sm border-b border-[#E8D5B7]"
-          : "bg-transparent"
+          ? "bg-white/95 backdrop-blur-md shadow-sm border-b border-[#E8D5B7]"
+          : onDark
+            ? "bg-[#143015] border-b border-[#8B7500]/20"
+            : "bg-transparent"
       }`}
       style={{ height: "var(--nav-height)" }}
     >
@@ -138,7 +140,7 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       {open && (
-        <div className="md:hidden bg-[#F9F7F2] border-t border-[#E8D5B7] shadow-lg animate-fade-in">
+        <div className="md:hidden bg-white border-t border-[#E8D5B7] shadow-lg animate-fade-in">
           <ul className="px-6 py-4 flex flex-col gap-1">
             {navLinks.map((link) =>
               link.dropdown ? (
