@@ -52,6 +52,21 @@ The Supabase connection pooler URL (`?pgbouncer=true`) is required for
 `DATABASE_URL` in serverless environments. Use the direct (non-pooled) URL
 only for `DIRECT_URL`.
 
+## Deploying (GitHub Actions)
+
+Deploys run from `.github/workflows/deploy.yml` on every push to `main`, using a
+Vercel token, because the Hobby plan blocks Git-integration deploys from anyone
+who isn't the project owner. Add these in GitHub → Settings → Secrets and
+variables → Actions (never in Vercel env vars, never in `.env`):
+
+| Secret | Where to get it |
+|--------|-----------------|
+| `VERCEL_TOKEN` | Vercel → Account Settings → Tokens (create it in the account that owns the project) |
+| `VERCEL_ORG_ID` | `.vercel/project.json` after `npx vercel link` (`orgId`), or the team/account ID in Vercel settings |
+| `VERCEL_PROJECT_ID` | same file (`projectId`), or Project → Settings → General |
+
+Runtime variables (DB, session, Cloudinary, `CRON_SECRET`) stay in the Vercel project.
+
 ## Supabase keep-alive
 
 Free Supabase projects pause after 7 days without activity. `vercel.json`
