@@ -151,7 +151,7 @@ export default function ContactPage() {
           {/* Right: Form */}
           <SectionReveal delay={100} className="lg:col-span-3">
             {status === "success" ? (
-              <div className="h-full flex flex-col items-center justify-center text-center py-20 bg-white rounded-2xl border border-[#E8D5B7] p-8">
+              <div role="status" className="h-full flex flex-col items-center justify-center text-center py-20 bg-white rounded-2xl border border-[#E8D5B7] p-8">
                 <CheckCircle size={48} className="text-[#2C5F2D] mb-4" />
                 <h3 className="font-heading text-2xl font-semibold text-[#1C1A14] mb-2">Message Sent!</h3>
                 <p className="font-body text-[#5A5238] max-w-sm">
@@ -166,8 +166,9 @@ export default function ContactPage() {
                 <form onSubmit={handleSubmit} className="space-y-5">
                   <div className="grid sm:grid-cols-2 gap-5">
                     <div>
-                      <label className="block text-xs font-body font-medium text-[#5A5238] mb-1.5">Full Name *</label>
+                      <label htmlFor="contact-name" className="block text-xs font-body font-medium text-[#5A5238] mb-1.5">Full Name *</label>
                       <input
+                        id="contact-name"
                         type="text"
                         required
                         value={form.name}
@@ -177,8 +178,9 @@ export default function ContactPage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-body font-medium text-[#5A5238] mb-1.5">Email Address *</label>
+                      <label htmlFor="contact-email" className="block text-xs font-body font-medium text-[#5A5238] mb-1.5">Email Address *</label>
                       <input
+                        id="contact-email"
                         type="email"
                         required
                         value={form.email}
@@ -190,8 +192,9 @@ export default function ContactPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-body font-medium text-[#5A5238] mb-1.5">Organization (optional)</label>
+                    <label htmlFor="contact-org" className="block text-xs font-body font-medium text-[#5A5238] mb-1.5">Organization (optional)</label>
                     <input
+                      id="contact-org"
                       type="text"
                       value={form.organization}
                       onChange={(e) => setForm({ ...form, organization: e.target.value })}
@@ -201,8 +204,9 @@ export default function ContactPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-body font-medium text-[#5A5238] mb-1.5">I&apos;m interested in... *</label>
+                    <label htmlFor="contact-interest" className="block text-xs font-body font-medium text-[#5A5238] mb-1.5">I&apos;m interested in... *</label>
                     <select
+                      id="contact-interest"
                       required
                       value={form.interest}
                       onChange={(e) => setForm({ ...form, interest: e.target.value })}
@@ -219,8 +223,9 @@ export default function ContactPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-body font-medium text-[#5A5238] mb-1.5">Message *</label>
+                    <label htmlFor="contact-message" className="block text-xs font-body font-medium text-[#5A5238] mb-1.5">Message *</label>
                     <textarea
+                      id="contact-message"
                       required
                       rows={5}
                       value={form.message}
@@ -253,6 +258,11 @@ export default function ContactPage() {
                     <Send size={15} />
                     {status === "loading" ? "Sending..." : status === "error" ? "Try Again" : "Send Message"}
                   </button>
+                  {status === "error" && (
+                    <p role="alert" className="text-sm font-body text-red-700 text-center">
+                      Something went wrong sending your message. Please try again, or email {identity.email} directly.
+                    </p>
+                  )}
                 </form>
               </div>
             )}
