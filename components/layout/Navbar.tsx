@@ -37,7 +37,7 @@ export default function Navbar() {
   useEffect(() => { setOpen(false); setDropdownOpen(false); }, [pathname]);
 
   // Every public page opens on a dark hero, so links must be light until the bar gets its cream background.
-  const onDark = !scrolled && !open && !pathname.startsWith("/admin");
+  const onDark = !scrolled && !open;
   const linkColor = onDark ? "text-[#E8DFC8] hover:text-[var(--gold-light)]" : "text-[#3A3520] hover:text-[var(--gold)]";
   const activeColor = onDark ? "text-[var(--gold-light)]" : "text-[var(--gold)]";
 
