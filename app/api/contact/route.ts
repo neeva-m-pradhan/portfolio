@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isRateLimited } from "@/lib/rate-limit";
+import { mailConfigured, sendContactEmail } from "@/lib/mail";
 
 export async function POST(req: NextRequest) {
   if (isRateLimited(req, "contact", 5, 10 * 60 * 1000)) {
@@ -21,9 +22,19 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "One or more fields are too long." }, { status: 400 });
     }
 
-    // TODO: Replace console.log with an email service (Resend, SendGrid, Nodemailer, etc.)
-    // e.g. await sendEmail({ to: process.env.ADMIN_EMAIL, subject: `Contact: ${interest}`, ... })
-    console.log("[Contact Form]", { name, email: email.trim(), organization, interest, message: message.trim() });
+    const submission = { name, email: email.trim(), organization, interest, message };
+
+    if (!mailConfigured()) {
+      // Local dev without SMTP credentials: log instead of failing. In production a
+      // missing config must not silently swallow enquiries.
+      if (process.env.NODE_ENV === "production") {
+        console.error("[Contact Form] SMTP_USER/SMTP_PASS not set; message NOT delivered", submission);
+        return NextResponse.json({ error: "Failed to send message. Please try again later." }, { status: 500 });
+      }
+      console.log("[Contact Form] (SMTP not configured)", submission);
+    } else {
+      await sendContactEmail(submission);
+    }
 
     return NextResponse.json({ message: "Thank you for reaching out! I'll get back to you within a few days." });
   } catch {
