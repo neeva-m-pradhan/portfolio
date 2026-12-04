@@ -12,7 +12,10 @@
 | `CLOUDINARY_CLOUD_NAME` | Yes | Cloudinary cloud name |
 | `CLOUDINARY_API_KEY` | Yes | Cloudinary API key |
 | `CLOUDINARY_API_SECRET` | Yes | Cloudinary API secret |
-| `NEXT_PUBLIC_SITE_URL` | Yes | Full site URL (e.g. `https://neevapradhan.com`) |
+| `SMTP_USER` | Yes (prod) | Gmail address that sends contact-form mail (`lib/mail.ts`) |
+| `SMTP_PASS` | Yes (prod) | Gmail **App Password** for `SMTP_USER` (needs 2-step verification) |
+| `CONTACT_TO_EMAIL` | No | Comma-separated recipients for contact-form mail; defaults to `SMTP_USER` |
+| `NEXT_PUBLIC_SITE_URL` | Yes | Full site URL (e.g. `https://neevampradhan.com`) |
 | `CRON_SECRET` | Yes (prod) | Random string; Vercel sends it as a Bearer token to `/api/cron/keepalive` |
 | `NEXT_PUBLIC_GA_ID` | No | Google Analytics measurement ID |
 
@@ -89,4 +92,4 @@ returns 401 without it. Crons only run on production deployments.
 - [ ] `npm run db:push && npm run db:seed` run against the production database
 - [ ] `ADMIN_PASSWORD` set to a strong, unique value before seeding production
 - [ ] `NEXT_PUBLIC_SITE_URL` set to the production domain
-- [ ] Contact form wired to an email provider (Resend / SendGrid) in `app/api/contact/route.ts`
+- [ ] `SMTP_USER` / `SMTP_PASS` / `CONTACT_TO_EMAIL` set in Vercel (contact form sends via Gmail SMTP; swap `lib/mail.ts` for Resend once the domain moves)
