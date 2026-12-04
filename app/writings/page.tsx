@@ -143,6 +143,7 @@ export default async function WritingsPage({
             <ImagePlaceholder
               width={512}
               height={704}
+              src={featuredBook.cover}
               tone="dark"
               alt={`${featuredBook.title} book cover`}
               sizes="96px"
