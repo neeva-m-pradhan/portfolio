@@ -8,6 +8,7 @@ import GoldButton from "@/components/ui/GoldButton";
 import PostCard from "@/components/ui/PostCard";
 import NewsletterForm from "@/components/ui/NewsletterForm";
 import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
+import OrgLogo from "@/components/ui/OrgLogo";
 import type { Post } from "@/types";
 
 // The homepage was prerendered at build time, so new posts never appeared until a redeploy.
@@ -146,6 +147,7 @@ export default async function HomePage() {
             <ImagePlaceholder
               width={800}
               height={1000}
+              src="/images/neeva-portrait-home.webp"
               label="Portrait"
               tone="dark"
               alt="Neeva M. Pradhan"
@@ -208,6 +210,12 @@ export default async function HomePage() {
               <SectionReveal key={org.key} delay={i * 120}>
                 <Link href={org.internalPath} className="group block h-full">
                   <div className="h-full bg-white rounded-2xl p-8 border border-[#E8D5B7] card-hover flex flex-col">
+                    <OrgLogo
+                      {...org.logo}
+                      name={org.name}
+                      displayHeight={org.key === "aolCorporate" ? 56 : 44}
+                      className="mb-5 h-14"
+                    />
                     {/* Colored accent bar */}
                     <div
                       className="h-0.5 w-12 mb-6 rounded-full transition-all duration-300 group-hover:w-full"
@@ -292,6 +300,7 @@ export default async function HomePage() {
               <ImagePlaceholder
                 width={512}
                 height={704}
+                src={featuredBook.cover}
                 label="Book cover"
                 tone="dark"
                 alt={`${featuredBook.title} book cover`}

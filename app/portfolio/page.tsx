@@ -54,6 +54,7 @@ export default function PortfolioPage() {
                     <ImagePlaceholder
                       width={640}
                       height={360}
+                      src={project.image}
                       label="Project"
                       alt={project.title}
                       sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 400px"

@@ -61,6 +61,7 @@ export default function AboutPage() {
                 <ImagePlaceholder
                   width={900}
                   height={1200}
+                  src="/images/neeva-portrait-about.webp"
                   label="Portrait"
                   tone="dark"
                   alt="Neeva M. Pradhan"
