@@ -39,6 +39,7 @@ export const organizations = [
     internalPath: "/aol-corporate-nepal",
     accentColor: "#2C5F2D",
     since: "2020",
+    logo: { src: "/images/logo-aol-corporate.webp", width: 268, height: 134 },
   },
   {
     key: "dayaFoundation",
@@ -52,6 +53,7 @@ export const organizations = [
     internalPath: "/daya-foundation",
     accentColor: "#8B7500",
     since: "2009",
+    logo: { src: "/images/logo-daya-foundation.webp", width: 245, height: 83 },
   },
   {
     key: "rotaryMidtown",
@@ -65,6 +67,7 @@ export const organizations = [
     internalPath: "/rotary-midtown",
     accentColor: "#C8102E",
     since: "1989",
+    logo: { src: "/images/logo-rotary-midtown.webp", width: 352, height: 88 },
   },
 ];
 
@@ -148,6 +151,7 @@ export const featuredBook = {
   themes: ["Cultural Identity", "Immigrant Experience", "East–West Integration", "Family & Heritage", "Personal Growth"],
   amazonUrl: "http://www.amazon.com/The-Best-Both-Worlds-Perspective/dp/1620861100",
   facebookUrl: "https://www.facebook.com/bobw.neeva",
+  cover: "/images/book-best-of-both-worlds.webp",
 };
 
 export const portfolioProjects = [
@@ -160,6 +164,7 @@ export const portfolioProjects = [
     impact: "100+ corporates · 96% satisfaction · 10,000+ employees reached",
     tags: ["Mindfulness", "Leadership", "Stress Management", "Team Building"],
     link: "/aol-corporate-nepal",
+    image: "/images/aol-corporate-discussion.webp",
   },
   {
     id: "daya-culture",
@@ -170,6 +175,7 @@ export const portfolioProjects = [
     impact: "Daya Chhen restoration · Cultural video contests · Artisan marketplace",
     tags: ["Heritage", "Artisans", "Newari Culture", "Community"],
     link: "/daya-foundation",
+    image: "/images/daya-courtyard-memorial.webp",
   },
   {
     id: "rotary-youth",
@@ -180,6 +186,7 @@ export const portfolioProjects = [
     impact: "Youth employment · Skills certification · Community uplift",
     tags: ["Youth", "Vocational Training", "Employment", "Empowerment"],
     link: "/rotary-midtown",
+    image: "/images/rotary-midtown-cover.webp",
   },
   {
     id: "memoir",
@@ -190,6 +197,7 @@ export const portfolioProjects = [
     impact: "Published by Mascot Books · Literary events in US & Nepal",
     tags: ["Memoir", "Cultural Identity", "Immigration", "Storytelling"],
     link: "/writings",
+    image: "/images/neeva-with-her-book.webp",
   },
   {
     id: "adbl-training",
@@ -200,6 +208,7 @@ export const portfolioProjects = [
     impact: "Executive leadership team · Measurable behavioral change",
     tags: ["Ethics", "Executive Training", "Banking Leadership"],
     link: "/aol-corporate-nepal",
+    image: "/images/neeva-7-layers-of-existence.webp",
   },
   {
     id: "wfeb-publication",
@@ -210,6 +219,7 @@ export const portfolioProjects = [
     impact: "International publication · NGO & business leaders",
     tags: ["Ethics", "Business", "Publication", "WFEB"],
     link: "/writings",
+    image: "/images/book-ethical-self-business-ethics.webp",
   },
 ];
 
