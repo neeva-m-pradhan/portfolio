@@ -2,6 +2,7 @@ import { dayaFoundationData, organizations } from "@/lib/data";
 import SectionReveal from "@/components/ui/SectionReveal";
 import GoldButton from "@/components/ui/GoldButton";
 import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
+import OrgLogo from "@/components/ui/OrgLogo";
 import { ExternalLink, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -24,6 +25,7 @@ export default function DayaFoundationPage() {
           <div className="absolute top-0 left-1/3 w-96 h-96 rounded-full blur-3xl" style={{ background: "#8B7500" }} />
         </div>
         <div className="relative z-10 max-w-4xl mx-auto px-6 text-center">
+          <OrgLogo {...org.logo} name={org.name} variant="badge" displayHeight={64} className="mb-8 animate-fade-in" />
           <p className="text-xs text-[#CBAA20] tracking-widest uppercase font-body mb-4 animate-fade-in">Since {dayaFoundationData.founded}</p>
           <h1 className="font-heading text-5xl md:text-7xl font-semibold text-white mb-4 animate-fade-up">
             Daya <span className="gold-shimmer">Foundation</span>
@@ -46,6 +48,8 @@ export default function DayaFoundationPage() {
           <ImagePlaceholder
             width={1600}
             height={640}
+            src="/images/daya-courtyard-memorial.webp"
+            position="50% 55%"
             label="Heritage banner"
             alt="Daya Foundation heritage work"
             sizes="(max-width: 1280px) 100vw, 1232px"
@@ -67,6 +71,18 @@ export default function DayaFoundationPage() {
               <p className="font-body text-[#5A5238] leading-relaxed text-sm">{dayaFoundationData.vision}</p>
             </div>
           </SectionReveal>
+        </div>
+
+        {/* Community moments */}
+        <div className="grid sm:grid-cols-2 gap-6 mb-16">
+          {[
+            { src: "/images/daya-garden-group.webp", alt: "Daya Foundation members gathered in a garden", position: "50% 50%" },
+            { src: "/images/daya-foundation-group.webp", alt: "Daya Foundation group photo with Neeva and partners", position: "50% 40%" },
+          ].map((img, i) => (
+            <SectionReveal key={img.src} delay={i * 80}>
+              <ImagePlaceholder width={3} height={2} src={img.src} alt={img.alt} position={img.position} sizes="(max-width: 640px) 100vw, 600px" />
+            </SectionReveal>
+          ))}
         </div>
 
         {/* Objectives */}

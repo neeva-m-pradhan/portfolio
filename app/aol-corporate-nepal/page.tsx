@@ -2,6 +2,7 @@ import { aolProgramsData, organizations } from "@/lib/data";
 import SectionReveal from "@/components/ui/SectionReveal";
 import GoldButton from "@/components/ui/GoldButton";
 import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
+import OrgLogo from "@/components/ui/OrgLogo";
 import { ExternalLink, ArrowRight, CheckCircle } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -38,6 +39,7 @@ export default function AolCorporatePage() {
           <div className="absolute bottom-0 left-1/4 w-64 h-64 rounded-full blur-3xl" style={{ background: "#8B7500" }} />
         </div>
         <div className="relative z-10 max-w-4xl mx-auto px-6 text-center">
+          <OrgLogo {...org.logo} name={org.name} variant="badge" displayHeight={64} className="mb-8 animate-fade-in" />
           <p className="text-xs text-[#CBAA20] tracking-widest uppercase font-body mb-4 animate-fade-in">Since 2020 · Nepal</p>
           <h1 className="font-heading text-4xl md:text-6xl font-semibold text-white mb-4 animate-fade-up">
             Art of Living<br />
@@ -81,6 +83,8 @@ export default function AolCorporatePage() {
           <ImagePlaceholder
             width={1600}
             height={640}
+            src="/images/aol-corporate-group.webp"
+            position="50% 75%"
             label="Program banner"
             alt="Art of Living corporate program session"
             sizes="(max-width: 1280px) 100vw, 1232px"
@@ -133,6 +137,30 @@ export default function AolCorporatePage() {
                 <p className="font-body text-xs text-[#8A7A5A] mb-3">{prog.format}</p>
                 <p className="font-body text-sm text-[#5A5238] leading-relaxed">{prog.desc}</p>
               </div>
+            </SectionReveal>
+          ))}
+        </div>
+
+        {/* Program moments */}
+        <SectionReveal className="mb-10">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="h-px w-8 bg-[#2C5F2D]" />
+            <span className="text-xs text-[#2C5F2D] tracking-widest uppercase font-body">In the Room</span>
+          </div>
+          <h2 className="font-heading text-3xl font-semibold text-[#1C1A14]">Program Moments</h2>
+        </SectionReveal>
+
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-20">
+          {[
+            { src: "/images/aol-corporate-discussion.webp", alt: "Corporate participants in a group discussion" },
+            { src: "/images/aol-corporate-presenting.webp", alt: "Neeva guiding a corporate team session" },
+            { src: "/images/neeva-speaking-podium.webp", alt: "Neeva speaking at a corporate event" },
+            { src: "/images/aol-happiness-program-1.webp", alt: "Happiness Program group session with students" },
+            { src: "/images/aol-happiness-program-2.webp", alt: "Happiness Program group photo" },
+            { src: "/images/neeva-speaking-xavier.webp", alt: "Neeva speaking at Xavier Academy" },
+          ].map((img, i) => (
+            <SectionReveal key={img.src} delay={i * 60}>
+              <ImagePlaceholder width={4} height={3} src={img.src} alt={img.alt} sizes="(max-width: 768px) 50vw, 400px" />
             </SectionReveal>
           ))}
         </div>

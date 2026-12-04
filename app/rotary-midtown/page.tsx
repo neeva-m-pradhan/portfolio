@@ -2,6 +2,7 @@ import { rotaryData, organizations } from "@/lib/data";
 import SectionReveal from "@/components/ui/SectionReveal";
 import GoldButton from "@/components/ui/GoldButton";
 import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
+import OrgLogo from "@/components/ui/OrgLogo";
 import { ExternalLink, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -24,6 +25,7 @@ export default function RotaryMidtownPage() {
           <div className="absolute top-0 left-1/3 w-96 h-96 rounded-full blur-3xl" style={{ background: "#C8102E" }} />
         </div>
         <div className="relative z-10 max-w-4xl mx-auto px-6 text-center">
+          <OrgLogo {...org.logo} name={org.name} variant="badge" displayHeight={56} className="mb-8 animate-fade-in" />
           <p className="text-xs text-[#CBAA20] tracking-widest uppercase font-body mb-4 animate-fade-in">
             Chartered {rotaryData.chartered}
           </p>
@@ -66,6 +68,8 @@ export default function RotaryMidtownPage() {
           <ImagePlaceholder
             width={1600}
             height={640}
+            src="/images/rotary-midtown-cover.webp"
+            position="50% 30%"
             label="Club banner"
             alt="Rotary Club of Kathmandu Mid-Town service project"
             sizes="(max-width: 1280px) 100vw, 1232px"
