@@ -152,9 +152,14 @@ export default function Footer() {
           <p className="text-xs text-[#5A5238] font-body">
             © {year} Neeva M. Pradhan. All rights reserved.
           </p>
-          <p className="text-xs text-[#5A5238] font-body flex items-center gap-1">
+          <a
+            href="https://sabalpoudel.com.np"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs text-[#5A5238] hover:text-[#CBAA20] transition-colors font-body flex items-center gap-1"
+          >
             Made with <Heart size={11} className="text-[#8B7500]" fill="currentColor" /> in Kathmandu
-          </p>
+          </a>
         </div>
       </div>
     </footer>
