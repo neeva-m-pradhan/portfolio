@@ -16,6 +16,8 @@ interface ImagePlaceholderProps {
   /** `sizes` hint for next/image; describe the rendered width. */
   sizes?: string;
   preload?: boolean;
+  /** CSS object-position for the cropped image, e.g. "50% 70%". Defaults to centre. */
+  position?: string;
   className?: string;
   /** Overlay content (captions etc.) drawn above the placeholder/image. */
   children?: React.ReactNode;
@@ -46,6 +48,7 @@ export default function ImagePlaceholder({
   rounded = "rounded-2xl",
   sizes,
   preload = false,
+  position,
   className = "",
   children,
 }: ImagePlaceholderProps) {
@@ -65,6 +68,7 @@ export default function ImagePlaceholder({
           preload={preload}
           unoptimized={!OPTIMIZABLE.test(src)}
           className="object-cover"
+          style={position ? { objectPosition: position } : undefined}
         />
       ) : (
         <div
